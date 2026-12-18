@@ -1,0 +1,3100 @@
+<!DOCTYPE html>
+<html lang="ko"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6ImU1MzJlZTE3NDhmMzVlYzA5NDhjNzI4ODgzMWYwYjZmZTU3OThhZWIiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIxMDM2NzA1ODk4MDUzMzYyNTM0NiIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjX2Y1YWVmNjY0NmY4YmVmMGRfaW5kZXguaHRtbC02NzIifSwiZXhwIjoxNzk3NjExMjcwLCJpYXQiOjE3OTc2MDc2NzAsImFsZyI6IlJTMjU2In0.Zl7HsSzImVM-obnzCg5ikTQ4ITZIjJQ089fS9H4y8fjGIDPy34hmfPk7N_QbTboUMtt8n6_Q6pSGgCAH9vDEf6vaTi3V8vs0GX8wb_ojrJZyjw9_UDdqcvhv83IO1a2PGVbR7C3IG7XqRDty4ueBN_ZY_4VpwErbspIfBWnSeJXXxkFiNz2ie5DJrxRc2u4_eQgPvJmlBn7V7kAPaQDG5xj_9_S5ThtfK8gOag5eRfkB7ydT2n58fyWO3y0Ar8zKp-qNcrKo2IE_b8A2bHOtq_Ej5rlSmG45IBDxi6BEe0CnyuwdPHCMx64WARSCvl-8YHb5Ya06jxGIl7wgyrKhGg","c_f5aef6646f8bef0d_index.html-672")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3.5-flash-lite","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025","gemini-3-flash-preview","gemini-3.8-flash"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>하뽀 출산 준비물 체크리스트</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // Tailwind 설정: 다크 모드 클래스 방식, 폰트 및 컬러 확장
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Pretendard', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            happo: {
+              50: '#f0f8ff',
+              100: '#e0f1fe',
+              200: '#bae3fd',
+              300: '#7cccfb',
+              400: '#36b2f6',
+              500: '#0c98e7',
+              600: '#0178c5',
+              700: '#025fa0',
+              800: '#075184',
+              900: '#0c436e',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <!-- Inter & Pretendard 웹폰트 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <style>
+    /* 커스텀 스크롤바 및 체크 애니메이션 보조 스타일 */
+    html {
+      scroll-behavior: smooth;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .check-pop {
+      transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), background-color 160ms ease, border-color 160ms ease;
+    }
+    .check-pop:active {
+      transform: scale(0.88);
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeSlideUp 220ms ease-out forwards;
+    }
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.96) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-modal {
+      animation: modalIn 180ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+  </style>
+  <!-- 다운로드된 단독 HTML 파일에 최신 체크리스트 상태를 담는 내장 데이터 태그 -->
+  <script id="embedded-happo-data" type="application/json">[{"id":"r1","title":"싸이벡스 클라우드T 호환어댑터","category":"유모차","priority":"p1","note":"공식몰 89,000원 · 재고 확인 후 미리 선구매","done":false,"gift":false,"price":null,"order":0},{"id":"r2","title":"신생아 아기침대 대여 예약","category":"아기침대","priority":"p1","note":"다이치 리우 / 리안드림콧 · 방문 유효폭 실측 먼저","done":false,"gift":false,"price":null,"order":1},{"id":"r3","title":"가열가습기","category":"아기침대","priority":"p1","note":"조지루시 / 스텐팟 / 끌리젠 (겨울철 품절·배송 지연 주의)","done":false,"gift":false,"price":null,"order":2},{"id":"r4","title":"수유브라","category":"출산가방","priority":"p1","note":"모엔츠 / 오보기 / 백화점 피팅 (마더피아·와코루)","done":false,"gift":false,"price":null,"order":3},{"id":"r5","title":"모랩 원형러그 아이보리","category":"거실·장난감","priority":"p1","note":"품절 여부 확인 필요","done":false,"gift":false,"price":null,"order":4},{"id":"r6","title":"입는 오버나이트","category":"출산가방","priority":"p2","note":"라엘 / 이너시아 XL","done":false,"gift":false,"price":null,"order":5},{"id":"r7","title":"크리넥스 마이비데 캡형","category":"출산가방","priority":"p2","note":"","done":false,"gift":false,"price":null,"order":6},{"id":"r8","title":"바디샤워티슈","category":"출산가방","priority":"p2","note":"","done":false,"gift":false,"price":null,"order":7},{"id":"r9","title":"가그린","category":"출산가방","priority":"p2","note":"","done":false,"gift":false,"price":null,"order":8},{"id":"r10","title":"무압박 양말","category":"출산가방","priority":"p2","note":"","done":false,"gift":false,"price":null,"order":9},{"id":"r11","title":"슬리퍼","category":"출산가방","priority":"p2","note":"산후 부종 고려 여유 사이즈·미끄럼 방지","done":false,"gift":false,"price":null,"order":10},{"id":"r12","title":"메쉬복대 / 복직근 산후복대","category":"출산가방","priority":"p2","note":"무소음 찍찍이","done":false,"gift":false,"price":null,"order":11},{"id":"r13","title":"제왕절개 아쿠아 스킨커버 방수테이프","category":"출산가방","priority":"p2","note":"제왕절개 대비용","done":false,"gift":false,"price":null,"order":12},{"id":"r14","title":"손목 보호대","category":"출산가방","priority":"p2","note":"아나파 네오프렌 / 엠오오","done":false,"gift":false,"price":null,"order":13},{"id":"r15","title":"모유저장팩","category":"출산가방","priority":"p2","note":"마더케이","done":false,"gift":false,"price":null,"order":14},{"id":"r16","title":"대용량 텀블러 1.2L","category":"출산가방","priority":"p2","note":"한 손 수유 시 편리한 빨대형 추천","done":false,"gift":false,"price":null,"order":15},{"id":"r17","title":"개별포장 주름 빨대","category":"출산가방","priority":"p2","note":"","done":false,"gift":false,"price":null,"order":16},{"id":"r18","title":"스위치 멀티탭 2구","category":"출산가방","priority":"p2","note":"","done":false,"gift":false,"price":null,"order":17},{"id":"r19","title":"핸드폰 거치대","category":"출산가방","priority":"p2","note":"","done":false,"gift":false,"price":null,"order":18},{"id":"r20","title":"소독 티슈","category":"출산가방","priority":"p2","note":"","done":false,"gift":false,"price":null,"order":19},{"id":"r21","title":"걸이식 파우치","category":"출산가방","priority":"p2","note":"","done":false,"gift":false,"price":null,"order":20},{"id":"r22","title":"가위","category":"출산가방","priority":"p2","note":"","done":false,"gift":false,"price":null,"order":21},{"id":"r23","title":"뽑아쓰는 일회용 수세미·세제","category":"출산가방","priority":"p2","note":"","done":false,"gift":false,"price":null,"order":22},{"id":"r24","title":"세면도구","category":"출산가방","priority":"p2","note":"수건 · 로션 · 립밤 · 빗","done":false,"gift":false,"price":null,"order":23},{"id":"r25","title":"튼살크림·오일","category":"출산가방","priority":"p2","note":"기존 사용품 패킹 확인","done":false,"gift":false,"price":null,"order":24},{"id":"r26","title":"신분증·산후수첩","category":"출산가방","priority":"p2","note":"출산·입소 필수 서류","done":false,"gift":false,"price":null,"order":25},{"id":"r62","title":"피부염·기저귀발진 디판테놀크림","category":"출산가방","priority":"p2","note":"비판텐과 동일 성분 · 유두/발진 겸용 중복 확인","done":false,"gift":false,"price":null,"order":26},{"id":"r63","title":"아기 손톱깎이","category":"출산가방","priority":"p2","note":"손톱트리머 구매 완료 · 중복 필요 여부 확인","done":false,"gift":false,"price":null,"order":27},{"id":"r64","title":"온습도계 (출산가방용)","category":"출산가방","priority":"p2","note":"아기침대 항목과 중복 표기 · 1~2개 수량 확정","done":false,"gift":false,"price":null,"order":28},{"id":"r27","title":"하기스 네이쳐메이드 기저귀 1단계","category":"기저귀갈이대","priority":"p3","note":"초반에는 소량만 준비 권장","done":false,"gift":false,"price":null,"order":29},{"id":"r28","title":"베베숲 물티슈","category":"기저귀갈이대","priority":"p3","note":"시그니처 블루 / 제로 (레드가 가장 두꺼움)","done":false,"gift":false,"price":null,"order":30},{"id":"r29","title":"다이소 쓰레기통 탈취제","category":"기저귀갈이대","priority":"p3","note":"","done":false,"gift":false,"price":null,"order":31},{"id":"r30","title":"쏜스백 M","category":"기저귀갈이대","priority":"p3","note":"냄새 차단용 배변 봉투","done":false,"gift":false,"price":null,"order":32},{"id":"r31","title":"분유포트 출수형","category":"수유","priority":"p3","note":"라비킷 / 아이닉 추천 다수","done":false,"gift":false,"price":null,"order":33},{"id":"r32","title":"젖병세제·젖병소독솔","category":"수유","priority":"p3","note":"","done":false,"gift":false,"price":null,"order":34},{"id":"r33","title":"수유쿠션","category":"수유","priority":"p3","note":"허리 부담 완화용 필수","done":false,"gift":false,"price":null,"order":35},{"id":"r34","title":"유팡 젖병소독기","category":"수유","priority":"p3","note":"36.6 베이비하우스 3종 트레이 · 브레짜 세척기 중복 확인","done":false,"gift":false,"price":null,"order":36},{"id":"r35","title":"아기욕조","category":"목욕·스킨케어","priority":"p3","note":"말랑하니 / 온다베이비 플러스 / 슈너글","done":false,"gift":false,"price":null,"order":37},{"id":"r36","title":"신생아 보조 욕조 2개","category":"목욕·스킨케어","priority":"p3","note":"다이소 / 쿠팡","done":false,"gift":false,"price":null,"order":38},{"id":"r37","title":"아기수전","category":"목욕·스킨케어","priority":"p3","note":"닥터피엘 추천 다수 / 대림바스","done":false,"gift":false,"price":null,"order":39},{"id":"r38","title":"세면대 아기비데","category":"목욕·스킨케어","priority":"p3","note":"포프베베 (허리 부담 줄이는 데 유리)","done":false,"gift":false,"price":null,"order":40},{"id":"r39","title":"로션","category":"목욕·스킨케어","priority":"p3","note":"아이홉 로션세트 샘플 써보고 결정","done":false,"gift":false,"price":null,"order":41},{"id":"r40","title":"아토팜 수딩젤 · 베이비워시","category":"목욕·스킨케어","priority":"p3","note":"","done":false,"gift":false,"price":null,"order":42},{"id":"r41","title":"쁘리마쥬","category":"목욕·스킨케어","priority":"p3","note":"엉덩이 클렌저·오일 / 태열·기저귀 크림","done":false,"gift":false,"price":null,"order":43},{"id":"r42","title":"몽디에스","category":"목욕·스킨케어","priority":"p3","note":"엉덩이 클렌저 / 기초템","done":false,"gift":false,"price":null,"order":44},{"id":"r43","title":"비판텐 (약국)","category":"목욕·스킨케어","priority":"p3","note":"기저귀 발진 크림 · 디판테놀 유두연고와 겸용","done":false,"gift":false,"price":null,"order":45},{"id":"r44","title":"손소독제","category":"목욕·스킨케어","priority":"p3","note":"","done":false,"gift":false,"price":null,"order":46},{"id":"r45","title":"헤어브러쉬","category":"목욕·스킨케어","priority":"p3","note":"","done":false,"gift":false,"price":null,"order":47},{"id":"r46","title":"브라운 체온계","category":"아기침대","priority":"p3","note":"6030 / 6525 야간모드 기능","done":false,"gift":false,"price":null,"order":48},{"id":"r47","title":"온습도계","category":"아기침대","priority":"p3","note":"마더케이 / 다이소","done":false,"gift":false,"price":null,"order":49},{"id":"r48","title":"홈캠","category":"아기침대","priority":"p3","note":"이글루","done":false,"gift":false,"price":null,"order":50},{"id":"r49","title":"두상베개","category":"아기침대","priority":"p3","note":"라비킷 / 아이누오 · 낮·보호자 관찰 시 사용 권장","done":false,"gift":false,"price":null,"order":51},{"id":"r50","title":"아기달력","category":"아기침대","priority":"p3","note":"","done":false,"gift":false,"price":null,"order":52},{"id":"r51","title":"분유","category":"수유","priority":"p4","note":"조리원에서 먹여보고 결정","done":false,"gift":false,"price":null,"order":53},{"id":"r52","title":"바이오가이아 유산균+비타민D","category":"수유","priority":"p4","note":"냉장보관 여부 확인","done":false,"gift":false,"price":null,"order":54},{"id":"r53","title":"트립트랩 뉴본세트","category":"트립트랩","priority":"p4","note":"대여 / 당근 결정","done":false,"gift":false,"price":null,"order":55},{"id":"r54","title":"베이비뵨 바운서","category":"거실·장난감","priority":"p4","note":"대여 알아보기","done":false,"gift":false,"price":null,"order":56},{"id":"r55","title":"타이니 모빌","category":"거실·장난감","priority":"p4","note":"","done":false,"gift":false,"price":null,"order":57},{"id":"r56","title":"아기띠 1종 최종 선택","category":"아기띠","priority":"p4","note":"포그내 3개월 / 에르고 옴니브리즈·디럭스(27.5·힙시트 39.9) / 아이엔젤 닥터다이얼 폴드에어(힙시트 34.9) / 님블 60 실버팍스 / 케라타 슬링","done":false,"gift":false,"price":null,"order":58},{"id":"r57","title":"비비엔다 이불·원형러그","category":"거실·장난감","priority":"p4","note":"","done":false,"gift":false,"price":null,"order":59},{"id":"r58","title":"트립트랩 트레이커버","category":"트립트랩","priority":"p5","note":"이유식 시작할 때쯤 구매","done":false,"gift":false,"price":null,"order":60},{"id":"r59","title":"구강티슈","category":"목욕·스킨케어","priority":"p5","note":"이 나오기 시작하면 사용","done":false,"gift":false,"price":null,"order":61},{"id":"r60","title":"폴더매트","category":"거실·장난감","priority":"p5","note":"모노맷 / 크림하우스","done":false,"gift":false,"price":null,"order":62},{"id":"r61","title":"유아 침대·매트리스","category":"아기침대","priority":"p5","note":"일룸 쿠시노 저상형 / 홈앤힐 휴고플러스 / 엘라비아 S6","done":false,"gift":false,"price":null,"order":63},{"id":"c1","title":"신생아 50~60사이즈 긴팔 내복·바디슈트 추가 여부","category":"아기옷","priority":"check","note":"현재 베냇저고리 1 · 베넷슈트 1만 보유 (2월 말 겨울 출산)","done":false,"gift":false,"price":null,"order":64},{"id":"c2","title":"유팡 소독기 중복 확인","category":"수유","priority":"check","note":"브레짜 젖병세척기 구매 완료 → UV 소독용 별도 필요 여부 확인","done":false,"gift":false,"price":null,"order":65},{"id":"c3","title":"아기 손톱깎이 중복 확인","category":"출산가방","priority":"check","note":"손톱트리머 구매 완료 → 초기엔 트리머로 충분할지 체크","done":false,"gift":false,"price":null,"order":66},{"id":"c4","title":"디판테놀크림·비판텐 중복 정리","category":"목욕·스킨케어","priority":"check","note":"동일 성분 연고 · 1~2개로 유두·발진 겸용","done":false,"gift":false,"price":null,"order":67},{"id":"c5","title":"온습도계 수량 확정","category":"아기침대","priority":"check","note":"아기침대·출산가방 중복 표기 (1개 vs 집·조리원용 2개)","done":false,"gift":false,"price":null,"order":68},{"id":"c6","title":"욕조 구성 확정","category":"목욕·스킨케어","priority":"check","note":"메인 욕조 1개 + 보조 대야 1~2개로 압축","done":false,"gift":false,"price":null,"order":69},{"id":"c7","title":"스킨케어 브랜드 압축","category":"목욕·스킨케어","priority":"check","note":"아토팜·쁘리마쥬·몽디에스·아이홉 중 종류별 1개씩 선택","done":false,"gift":false,"price":null,"order":70},{"id":"c8","title":"싸이벡스 카시트 수령 후 7일 이내 불량 확인","category":"카시트","priority":"check","note":"정품등록 완료 · 무상수리 및 사고 교환 보증 점검","done":false,"gift":false,"price":null,"order":71},{"id":"d1","title":"도노도노 4세대 아기 트롤리 기저귀갈이대 + 방수패드","category":"기저귀갈이대","priority":"p3","note":"네이버 공홈 구매완료 · 5,000원 적립","done":true,"gift":false,"price":179000,"order":72},{"id":"d2","title":"말랑하니 방수패드 미듐","category":"기저귀갈이대","priority":"p3","note":"양말 사은품 포함","done":true,"gift":false,"price":16000,"order":73},{"id":"d3","title":"유한킴벌리 디펜드 안심깔개매트","category":"기저귀갈이대","priority":"p3","note":"1/4등분해서 사용하기","done":true,"gift":false,"price":null,"order":74},{"id":"d4","title":"매직캔 쓰레기통 27L 전용봉투","category":"기저귀갈이대","priority":"p3","note":"쿠팡 구매 · 6.6/2","done":true,"gift":false,"price":null,"order":75},{"id":"d5","title":"가규 리빙박스 L 2개 (아이보리) / 핸들수납 3개 (화이트)","category":"기저귀갈이대","priority":"p3","note":"","done":true,"gift":false,"price":null,"order":76},{"id":"d6","title":"에뜨와 천기저귀 손수건 5장","category":"기저귀갈이대","priority":"p3","note":"선물 수령","done":true,"gift":true,"price":null,"order":77},{"id":"d7","title":"밤부베베 시그니처 엠버손수건 퓨어 10장","category":"기저귀갈이대","priority":"p3","note":"","done":true,"gift":false,"price":null,"order":78},{"id":"d8","title":"부가부 드래곤플라이 플러스 절충형 (토프)","category":"유모차","priority":"p1","note":"12.5 어머님 선물 · 신세계강남 / 잠실롯백 확인","done":true,"gift":true,"price":1650000,"order":79},{"id":"d9","title":"싸이벡스 바구니 카시트 클라우드T (세피아블랙)","category":"카시트","priority":"p1","note":"11.22 엄마아빠 선물 · 네이버공홈 정품등록완","done":true,"gift":true,"price":null,"order":80},{"id":"d10","title":"싸이벡스 제로나T 플러스 (미라지그레이)","category":"카시트","priority":"p1","note":"11.22 엄마아빠 선물 · 보증 2년 정품등록완","done":true,"gift":true,"price":null,"order":81},{"id":"d11","title":"싸이벡스 베이스T","category":"카시트","priority":"p1","note":"보증 3년 · 카시트 3종 합계 1,450,450원 / 43,000 적립","done":true,"gift":true,"price":1450450,"order":82},{"id":"d12","title":"트립트랩 화이트워시","category":"트립트랩","priority":"p4","note":"형님 선물 · 정품등록완","done":true,"gift":true,"price":null,"order":83},{"id":"d13","title":"말랑하니 백색소음기 내츄럴우드","category":"아기침대","priority":"p3","note":"","done":true,"gift":false,"price":33100,"order":84},{"id":"d14","title":"밍크뮤이 두꺼운요 1 / 방수매트 1 / 극세사담요 1","category":"아기침대","priority":"p3","note":"선물 수령","done":true,"gift":true,"price":null,"order":85},{"id":"d15","title":"브레짜 젖병세척기","category":"수유","priority":"p3","note":"무신사 블프 구매","done":true,"gift":false,"price":313650,"order":86},{"id":"d16","title":"더블하트 베이직 세트 (젖병 4개)","category":"수유","priority":"p3","note":"칫솔·쪽쪽이 증정","done":true,"gift":false,"price":null,"order":87},{"id":"d17","title":"마더케이 수유패드 · 수유티슈","category":"수유","priority":"p2","note":"","done":true,"gift":false,"price":35500,"order":88},{"id":"d18","title":"모윰 올실리콘 쪽쪽이 1개","category":"수유","priority":"p3","note":"","done":true,"gift":false,"price":11000,"order":89},{"id":"d19","title":"목욕타월","category":"목욕·스킨케어","priority":"p3","note":"","done":true,"gift":false,"price":null,"order":90},{"id":"d20","title":"손톱트리머","category":"목욕·스킨케어","priority":"p3","note":"","done":true,"gift":false,"price":null,"order":91},{"id":"d21","title":"아기면봉","category":"목욕·스킨케어","priority":"p3","note":"","done":true,"gift":false,"price":null,"order":92},{"id":"d22","title":"아기체육관","category":"거실·장난감","priority":"p4","note":"장민 선물","done":true,"gift":true,"price":null,"order":93},{"id":"d23","title":"아기 양말 3개","category":"아기옷","priority":"p3","note":"","done":true,"gift":false,"price":null,"order":94},{"id":"d24","title":"아기모자 2개","category":"아기옷","priority":"p3","note":"딸꾹질 할 때 사용","done":true,"gift":false,"price":null,"order":95},{"id":"d25","title":"손싸개 2 / 발싸개","category":"아기옷","priority":"p3","note":"","done":true,"gift":false,"price":null,"order":96},{"id":"d26","title":"마더케이 디아 세탁세제","category":"아기옷","priority":"p3","note":"","done":true,"gift":false,"price":null,"order":97},{"id":"d27","title":"한샘 메쉬 건조대","category":"아기옷","priority":"p3","note":"쿠팡 구매","done":true,"gift":false,"price":59000,"order":98},{"id":"d28","title":"에뜨와 가운 2 / 속싸개 2 / 배냇저고리 1 / 목욕수건 1","category":"아기옷","priority":"p3","note":"선물 수령","done":true,"gift":true,"price":null,"order":99},{"id":"d29","title":"스와들업 1개","category":"아기옷","priority":"p3","note":"직접 구매","done":true,"gift":false,"price":null,"order":100},{"id":"d30","title":"폴로 아기옷 70","category":"아기옷","priority":"p5","note":"윤영·아연 선물","done":true,"gift":true,"price":null,"order":101},{"id":"d31","title":"베네베네 아기옷 80","category":"아기옷","priority":"p5","note":"희희 선물","done":true,"gift":true,"price":null,"order":102},{"id":"d32","title":"밍크뮤이 아기옷 80 / 양말 1","category":"아기옷","priority":"p5","note":"서연님 선물","done":true,"gift":true,"price":null,"order":103},{"id":"d33","title":"아뜰리에슈 블랭킷 파리 / 턱받이 1","category":"아기옷","priority":"p3","note":"자기애 선물","done":true,"gift":true,"price":null,"order":104},{"id":"d34","title":"쏭스베이비 스와들업 1 / 베넷슈트 1","category":"아기옷","priority":"p3","note":"","done":true,"gift":false,"price":35000,"order":105},{"id":"d35","title":"코니 턱받이 3개","category":"아기옷","priority":"p3","note":"수진님 선물","done":true,"gift":true,"price":null,"order":106},{"id":"d36","title":"신생아 옷걸이","category":"아기옷","priority":"p3","note":"","done":true,"gift":false,"price":null,"order":107},{"id":"d37","title":"압박스타킹 솔리디아 나이트웰니스 의료용 ML","category":"출산가방","priority":"p2","note":"","done":true,"gift":false,"price":98000,"order":108}]</script>
+  <!-- 외부 웹 호스팅 시 사용자가 직접 입력해 포함시킨 실시간 연결 설정 (선택) -->
+  <script id="embedded-sync-config" type="application/json">null</script>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased min-h-screen transition-colors duration-200 selection:bg-happo-200 selection:text-happo-900">
+
+  <!-- 상단 네비게이션 / 고정 미니 헤더 -->
+  <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200/70 dark:border-slate-800/80">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-happo-100 to-sky-200 dark:from-happo-900/80 dark:to-sky-800/60 flex items-center justify-center shrink-0 shadow-sm">
+          <!-- 하트 배지 SVG -->
+          <svg class="w-5 h-5 text-happo-600 dark:text-happo-300" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white truncate">하뽀 출산 준비물</h1>
+          <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate" id="header-subtitle">출산 예정일 2027.02.26 · 자동 저장 · 실시간 동기화 지원</p>
+        </div>
+      </div>
+
+      <!-- 우측 유틸 버튼 그룹 -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="btn-export-modal" type="button" title="HTML 파일 저장 및 실시간 연결 관리" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-happo-50 hover:bg-happo-100 dark:bg-happo-950/60 dark:hover:bg-happo-900/60 text-happo-700 dark:text-happo-300 border border-happo-200/80 dark:border-happo-800/70 transition active:scale-95">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span class="hidden sm:inline">HTML 저장·연결</span>
+          <span class="sm:hidden">저장</span>
+        </button>
+
+        <button id="btn-copy" type="button" title="남은 항목 텍스트 복사" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition active:scale-95">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span class="hidden sm:inline">남은 목록 복사</span>
+        </button>
+
+        <button id="btn-theme" type="button" title="다크/라이트 모드 전환" aria-label="화면 테마 전환" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition active:scale-95">
+          <!-- Sun 아이콘 (다크모드일 때 표시) -->
+          <svg id="icon-sun" class="w-4 h-4 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <!-- Moon 아이콘 (라이트모드일 때 표시) -->
+          <svg id="icon-moon" class="w-4 h-4 block dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
+        <button id="btn-add-top" type="button" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold bg-happo-500 hover:bg-happo-600 text-white shadow-sm shadow-happo-500/20 transition active:scale-95">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>항목 추가</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 컨테이너 -->
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-5 sm:py-7 pb-28">
+
+    <!-- 상단 요약 대시보드 카드 -->
+    <section class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden mb-5 sm:mb-6">
+      <div class="p-5 sm:p-6 bg-gradient-to-br from-happo-50/80 via-white to-sky-50/50 dark:from-slate-900 dark:via-slate-900 dark:to-happo-950/30">
+        <!-- 상단 D-Day & 행정 일정 배지 -->
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
+          <div>
+            <div class="flex flex-wrap items-center gap-2 mb-1.5">
+              <span id="badge-dday" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-happo-500 text-white shadow-sm">D-69</span>
+              <span id="badge-weeks" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-white dark:bg-slate-800 border border-happo-200 dark:border-slate-700 text-happo-700 dark:text-happo-300">임신 30주 1일차</span>
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 dark:bg-amber-950/50 border border-amber-200/80 dark:border-amber-800/70 text-amber-700 dark:text-amber-300">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                  <line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+                바우처 신청 2027.01.17 (D-40)
+              </span>
+            </div>
+            <p class="text-sm text-slate-600 dark:text-slate-400">
+              전체 준비 항목 중 <span id="summary-done-text" class="font-bold text-slate-900 dark:text-white">37개</span> 완료 · <span id="summary-remain-text" class="font-bold text-happo-600 dark:text-happo-400">72개</span> 남았어요.
+            </p>
+          </div>
+          <!-- 큰 퍼센티지 수치 -->
+          <div class="flex sm:flex-col items-baseline sm:items-end gap-2 shrink-0">
+            <span class="text-xs font-medium text-slate-500 dark:text-slate-400">준비 달성률</span>
+            <span id="summary-percent" class="text-3xl sm:text-4xl font-extrabold tracking-tight text-happo-600 dark:text-happo-400">34%</span>
+          </div>
+        </div>
+
+        <!-- 진행률 프로그레스 바 -->
+        <div class="w-full h-3 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden mb-5">
+          <div id="summary-bar" class="h-full rounded-full bg-gradient-to-r from-sky-400 to-happo-500 transition-all duration-500 ease-out" style="width: 34%;"></div>
+        </div>
+
+        <!-- 4칸 핵심 지표 카드 (클릭 시 빠른 필터) -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+          <button type="button" data-quick="urgent" class="quick-card text-left p-3.5 rounded-2xl bg-white dark:bg-slate-800/80 border border-rose-100 dark:border-rose-900/50 hover:border-rose-300 dark:hover:border-rose-700 transition shadow-sm active:scale-[0.98]">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-xs font-semibold text-rose-600 dark:text-rose-400">1순위 급함</span>
+              <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+            </div>
+            <div class="flex items-baseline gap-1">
+              <span id="stat-urgent" class="text-xl font-bold text-slate-900 dark:text-white">5</span>
+              <span class="text-xs text-slate-500 dark:text-slate-400">개 남음</span>
+            </div>
+          </button>
+
+          <button type="button" data-quick="remaining" class="quick-card text-left p-3.5 rounded-2xl bg-white dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 hover:border-happo-300 dark:hover:border-happo-600 transition shadow-sm active:scale-[0.98]">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-xs font-semibold text-happo-600 dark:text-happo-400">전체 남은 할 일</span>
+              <span class="w-2 h-2 rounded-full bg-happo-500"></span>
+            </div>
+            <div class="flex items-baseline gap-1">
+              <span id="stat-remaining" class="text-xl font-bold text-slate-900 dark:text-white">72</span>
+              <span class="text-xs text-slate-500 dark:text-slate-400">개</span>
+            </div>
+          </button>
+
+          <button type="button" data-quick="check" class="quick-card text-left p-3.5 rounded-2xl bg-white dark:bg-slate-800/80 border border-amber-100 dark:border-amber-900/50 hover:border-amber-300 dark:hover:border-amber-700 transition shadow-sm active:scale-[0.98]">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-xs font-semibold text-amber-600 dark:text-amber-400">중복·누락 체크</span>
+              <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+            </div>
+            <div class="flex items-baseline gap-1">
+              <span id="stat-check" class="text-xl font-bold text-slate-900 dark:text-white">8</span>
+              <span class="text-xs text-slate-500 dark:text-slate-400">개 확인</span>
+            </div>
+          </button>
+
+          <button type="button" data-quick="done" class="quick-card text-left p-3.5 rounded-2xl bg-white dark:bg-slate-800/80 border border-emerald-100 dark:border-emerald-900/50 hover:border-emerald-300 dark:hover:border-emerald-700 transition shadow-sm active:scale-[0.98]">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-xs font-semibold text-emerald-600 dark:text-emerald-400">구매·선물 완료</span>
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            </div>
+            <div class="flex items-baseline gap-1">
+              <span id="stat-done" class="text-xl font-bold text-slate-900 dark:text-white">37</span>
+              <span class="text-xs text-slate-500 dark:text-slate-400">개 완료</span>
+            </div>
+          </button>
+        </div>
+
+        <!-- 기록된 금액 요약 (접이식/한 줄 요약) -->
+        <div class="mt-4 pt-3.5 border-t border-slate-200/70 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <span>직접 구매 기록: <strong id="spend-self" class="text-slate-800 dark:text-slate-200 font-semibold">780,250원</strong></span>
+            <span>선물 금액 기록: <strong id="spend-gift" class="text-slate-800 dark:text-slate-200 font-semibold">3,100,450원</strong></span>
+            <span class="text-[11px] opacity-80">(금액 미기재 항목 제외)</span>
+          </div>
+          <button id="btn-reset" type="button" class="text-[11px] font-medium text-slate-400 hover:text-rose-500 dark:hover:text-rose-400 transition underline underline-offset-2">
+            기본 목록으로 초기화
+          </button>
+        </div>
+
+        <!-- 저장·실시간 동기화 상태 및 전체 사용자 ID 표시 -->
+        <div class="mt-2.5 pt-2.5 border-t border-dashed border-slate-200/70 dark:border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+          <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 min-w-0">
+            <span class="inline-flex items-center gap-1.5 font-semibold text-slate-700 dark:text-slate-200">
+              <span id="sync-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              <span id="sync-status-label">연결 상태 확인 중...</span>
+            </span>
+            <span id="sync-uid-wrap" class="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 break-all hidden">
+              ID: <code id="sync-uid-value" class="font-mono text-slate-700 dark:text-slate-300">10367058980533625346</code>
+            </span>
+          </div>
+          <button id="btn-open-share-inline" type="button" class="self-start sm:self-auto text-[11px] font-semibold text-happo-600 dark:text-happo-400 hover:underline underline-offset-2 shrink-0">
+            백업 · 실시간 동기화 설정 →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 탭 + 검색 / 필터 컨트롤 바 -->
+    <section class="mb-5 space-y-3">
+      <!-- 뷰 전환 탭 (모바일 가로 스크롤 가능) -->
+      <div class="flex items-center gap-1.5 p-1.5 rounded-2xl bg-slate-200/60 dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800 overflow-x-auto no-scrollbar">
+        <button type="button" data-tab="priority" class="tab-btn flex-1 min-w-[88px] px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-white dark:bg-slate-800 text-happo-600 dark:text-happo-400 shadow-sm">
+          우선순위별
+        </button>
+        <button type="button" data-tab="category" class="tab-btn flex-1 min-w-[88px] px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200">
+          카테고리별
+        </button>
+        <button type="button" data-tab="check" class="tab-btn flex-1 min-w-[88px] px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200">
+          중복·누락 체크
+        </button>
+        <button type="button" data-tab="done" class="tab-btn flex-1 min-w-[88px] px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200">
+          완료·선물 내역
+        </button>
+      </div>
+
+      <!-- 검색 입력창 + 완료 표시 토글 -->
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <div class="relative flex-1">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input id="search-input" type="text" placeholder="품목, 브랜드, 메모 검색 (예: 싸이벡스, 아기침대, 로션...)" class="w-full pl-10 pr-9 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-happo-400/50 focus:border-happo-400 transition shadow-sm" value="">
+          <button id="btn-clear-search" type="button" class="hidden absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-600 transition" aria-label="검색어 지우기">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <!-- 완료 항목 숨김/보기 토글 (우선순위/카테고리 탭용) -->
+          <button id="btn-toggle-completed" type="button" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition shadow-sm">
+            <span id="toggle-dot" class="w-2 h-2 rounded-full bg-happo-500"></span>
+            <span id="toggle-completed-label">남은 항목만 보기</span>
+          </button>
+
+          <!-- 전체 접기/펼치기 -->
+          <button id="btn-toggle-collapse" type="button" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition shadow-sm" title="전체 그룹 접기/펼치기">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="7 13 12 18 17 13"></polyline>
+              <polyline points="7 6 12 11 17 6"></polyline>
+            </svg>
+            <span id="collapse-all-label" class="hidden sm:inline">모두 접기</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 카테고리/우선순위 퀵 필터 칩 영역 (동적 렌더링) -->
+      <div id="filter-chips" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"><button type="button" data-chip="all" class="chip-btn px-3 py-1.5 rounded-full text-xs font-semibold border whitespace-nowrap transition active:scale-95 bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-slate-900 dark:border-white shadow-sm">전체</button><button type="button" data-chip="p1" class="chip-btn px-3 py-1.5 rounded-full text-xs font-semibold border whitespace-nowrap transition active:scale-95 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700">1순위</button><button type="button" data-chip="p2" class="chip-btn px-3 py-1.5 rounded-full text-xs font-semibold border whitespace-nowrap transition active:scale-95 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700">2순위</button><button type="button" data-chip="p3" class="chip-btn px-3 py-1.5 rounded-full text-xs font-semibold border whitespace-nowrap transition active:scale-95 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700">3순위</button><button type="button" data-chip="p4" class="chip-btn px-3 py-1.5 rounded-full text-xs font-semibold border whitespace-nowrap transition active:scale-95 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700">4순위</button><button type="button" data-chip="p5" class="chip-btn px-3 py-1.5 rounded-full text-xs font-semibold border whitespace-nowrap transition active:scale-95 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700">5순위</button></div>
+    </section>
+
+    <!-- 체크리스트 본문 영역 -->
+    <section id="checklist-container" class="space-y-4"></section>
+
+    <!-- 검색 결과 없음 안내 -->
+    <div id="empty-state" class="hidden py-16 px-4 text-center rounded-3xl bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700">
+      <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+      </div>
+      <p class="text-sm font-semibold text-slate-700 dark:text-slate-200 mb-1">표시할 항목이 없습니다</p>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">검색어나 필터 조건을 변경하거나 새 항목을 추가해 보세요.</p>
+      <button id="btn-empty-reset" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-happo-500 hover:bg-happo-600 text-white transition">
+        필터 초기화
+      </button>
+    </div>
+
+  </main>
+
+  <!-- 모바일 플로팅 항목 추가 버튼 -->
+  <button id="fab-add" type="button" aria-label="새 항목 추가" class="sm:hidden fixed bottom-5 right-5 z-30 inline-flex items-center gap-2 px-4 py-3.5 rounded-2xl bg-happo-500 hover:bg-happo-600 text-white font-semibold text-sm shadow-lg shadow-happo-500/30 transition active:scale-95">
+    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="12" y1="5" x2="12" y2="19"></line>
+      <line x1="5" y1="12" x2="19" y2="12"></line>
+    </svg>
+    <span>추가</span>
+  </button>
+
+  <!-- 항목 추가 / 수정 모달 -->
+  <div id="item-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/50 backdrop-blur-sm">
+    <div class="animate-modal w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <h2 id="modal-title" class="text-base font-bold text-slate-900 dark:text-white">새 항목 추가</h2>
+        <button id="btn-modal-close" type="button" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-600 transition" aria-label="닫기">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <form id="item-form" class="p-5 space-y-4 overflow-y-auto">
+        <input type="hidden" id="field-id">
+
+        <div>
+          <label for="field-title" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">품목명 <span class="text-rose-500">*</span></label>
+          <input id="field-title" type="text" required="" maxlength="100" placeholder="예: 아기 수면조끼, 역류방지쿠션" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-happo-400/50 focus:border-happo-400">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="field-priority" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">우선순위</label>
+            <select id="field-priority" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-happo-400/50 focus:border-happo-400">
+              <option value="p1">1순위 · 지금 바로</option>
+              <option value="p2">2순위 · 출산 전 필수</option>
+              <option value="p3">3순위 · 퇴소 전 세팅</option>
+              <option value="p4">4순위 · 출산 후~3개월</option>
+              <option value="p5">5순위 · 4~6개월 이후</option>
+              <option value="check">중복·누락 체크</option>
+            </select>
+          </div>
+          <div>
+            <label for="field-category" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">카테고리</label>
+            <select id="field-category" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-happo-400/50 focus:border-happo-400"><option value="기저귀갈이대">기저귀갈이대</option><option value="유모차">유모차</option><option value="카시트">카시트</option><option value="트립트랩">트립트랩</option><option value="아기침대">아기침대</option><option value="수유">수유</option><option value="아기띠">아기띠</option><option value="목욕·스킨케어">목욕·스킨케어</option><option value="거실·장난감">거실·장난감</option><option value="아기옷">아기옷</option><option value="출산가방">출산가방</option><option value="기타">기타</option></select>
+          </div>
+        </div>
+
+        <div>
+          <label for="field-note" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">메모 / 후보 브랜드 / 구매 정보</label>
+          <textarea id="field-note" rows="2" maxlength="300" placeholder="예: 후보 모델, 사이즈, 구매처, 체크 사항 등" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-happo-400/50 focus:border-happo-400 resize-none"></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="field-price" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">금액 기록 (원, 선택)</label>
+            <input id="field-price" type="number" min="0" step="100" placeholder="예: 89000" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-happo-400/50 focus:border-happo-400">
+          </div>
+          <div class="flex items-end gap-4 pb-2">
+            <label class="inline-flex items-center gap-2 cursor-pointer text-sm text-slate-700 dark:text-slate-300">
+              <input id="field-gift" type="checkbox" class="w-4 h-4 rounded text-happo-500 border-slate-300 focus:ring-happo-400">
+              <span>선물 항목 🎁</span>
+            </label>
+            <label class="inline-flex items-center gap-2 cursor-pointer text-sm text-slate-700 dark:text-slate-300">
+              <input id="field-done" type="checkbox" class="w-4 h-4 rounded text-emerald-500 border-slate-300 focus:ring-emerald-400">
+              <span>구매/완료</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="pt-2 flex items-center justify-between gap-2">
+          <button id="btn-modal-delete" type="button" class="hidden px-3.5 py-2.5 rounded-xl text-sm font-semibold text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40 transition">
+            삭제
+          </button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button id="btn-modal-cancel" type="button" class="px-4 py-2.5 rounded-xl text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+              취소
+            </button>
+            <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-happo-500 hover:bg-happo-600 text-white shadow-sm transition active:scale-95">
+              저장하기
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 커스텀 확인 모달 (confirm() 대체) -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+    <div class="animate-modal w-full max-w-sm rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl">
+      <h3 id="confirm-title" class="text-base font-bold text-slate-900 dark:text-white mb-2">확인</h3>
+      <p id="confirm-message" class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-5"></p>
+      <div class="flex justify-end gap-2">
+        <button id="btn-confirm-cancel" type="button" class="px-4 py-2.5 rounded-xl text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+          취소
+        </button>
+        <button id="btn-confirm-ok" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-rose-500 hover:bg-rose-600 text-white transition active:scale-95">
+          확인
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HTML 내보내기 & 외부 실시간 연결 모달 -->
+  <div id="share-modal" class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/50 backdrop-blur-sm hidden">
+    <div class="animate-modal w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <h2 class="text-base font-bold text-slate-900 dark:text-white">HTML 저장 &amp; 실시간 동기화</h2>
+        <button id="btn-share-close" type="button" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-600 transition" aria-label="닫기">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4 overflow-y-auto text-sm">
+        <!-- 현재 실시간 연결 / 자동 저장 정보 -->
+        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-slate-700 dark:text-slate-200">현재 저장·연결 상태</span>
+            <span id="modal-sync-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300">실시간 동기화 연결됨</span>
+          </div>
+          <p id="modal-sync-desc" class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">실시간 양방향 동기화가 활성화되어 있습니다. 체크·수정·추가 시 부부 휴대폰에 즉시 반영되며 이 기기에도 자동 백업됩니다.</p>
+          <div id="modal-sync-meta" class="pt-1.5 border-t border-slate-200/70 dark:border-slate-700/70 text-[11px] text-slate-500 dark:text-slate-400 space-y-0.5 break-all">
+            <div>공유 방 ID: <code id="modal-app-id" class="font-mono text-slate-700 dark:text-slate-200">c_f5aef6646f8bef0d_index.html-672</code></div>
+            <div>접속 사용자 ID: <code id="modal-user-id" class="font-mono text-slate-700 dark:text-slate-200">10367058980533625346</code></div>
+          </div>
+        </div>
+
+        <!-- 1. 단일 HTML 파일 다운로드 -->
+        <div class="p-4 rounded-2xl bg-happo-50/70 dark:bg-happo-950/30 border border-happo-200/70 dark:border-happo-800/60 space-y-2.5">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white">1. 단일 HTML 파일로 저장 (GitHub Pages 업로드용)</h3>
+            <p class="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
+              지금까지의 체크·수정·추가 내역이 담긴 <strong>하나의 HTML 파일</strong>로 내려받습니다. 파일 이름을 <code>index.html</code>로 바꿔 GitHub Pages에 올리면 이 기기에서 체크한 내용이 자동으로 브라우저에 저장됩니다.
+            </p>
+          </div>
+          <button id="btn-download-html" type="button" class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-bold bg-happo-500 hover:bg-happo-600 text-white shadow-sm transition active:scale-[0.99]">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            최신 HTML 파일 다운로드
+          </button>
+        </div>
+
+        <!-- 2. JSON 백업 내보내기 / 불러오기 -->
+        <div class="p-4 rounded-2xl bg-white dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-2.5">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white">2. 목록 백업(JSON) 내보내기 · 불러오기</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">
+              다른 기기나 외부 사이트로 체크리스트를 옮기거나 안전하게 백업할 때 사용하세요.
+            </p>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btn-export-json" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition active:scale-95">
+              JSON 백업 저장
+            </button>
+            <label for="input-import-json" class="cursor-pointer inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition active:scale-95">
+              JSON 불러오기
+            </label>
+            <input id="input-import-json" type="file" accept=".json,application/json" class="hidden">
+          </div>
+        </div>
+
+        <!-- 3. 부부 실시간 양방향 동기화 (Firebase 무료 연결) -->
+        <details class="rounded-2xl bg-white dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 overflow-hidden" open="">
+          <summary class="px-4 py-3 text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200 cursor-pointer select-none hover:bg-slate-50 dark:hover:bg-slate-800 transition">
+            3. 부부 실시간 양방향 동기화 (Firebase 연결)
+          </summary>
+          <div class="px-4 pb-4 pt-2 space-y-3 border-t border-slate-100 dark:border-slate-700/70">
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+              Firebase 웹 앱 설정을 입력해 적용하면 <strong>이 기기에 연결 정보가 저장</strong>되어 부부 휴대폰끼리 실시간으로 동기화됩니다. 공개 저장소(GitHub Public) 보안상 아래 포함 옵션은 끄고 <strong>각 휴대폰에서 1번씩만 붙여넣기</strong>를 권장합니다.
+            </p>
+            <div>
+              <label for="share-room-input" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">공유 방 ID (보안 규칙·부부 동일하게 입력)</label>
+              <input id="share-room-input" type="text" placeholder="예: happo-9x4k-7m2p" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-happo-400/50" value="">
+            </div>
+            <div>
+              <label for="share-config-input" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Firebase 웹 앱 설정 (JSON 또는 콘솔 코드 그대로 붙여넣기)</label>
+              <textarea id="share-config-input" rows="4" placeholder="const firebaseConfig = { apiKey: &quot;...&quot;, projectId: &quot;...&quot;, ... };" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] font-mono focus:outline-none focus:ring-2 focus:ring-happo-400/50 resize-none"></textarea>
+            </div>
+            <label class="inline-flex items-start gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
+              <input id="share-embed-config" type="checkbox" class="w-4 h-4 mt-0.5 rounded text-happo-500 border-slate-300 shrink-0">
+              <span class="leading-snug">HTML 파일 다운로드 시 위 연결 설정도 함께 포함 <span class="text-[11px] text-amber-600 dark:text-amber-400">(공개 저장소에서는 비추천)</span></span>
+            </label>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <button id="btn-connect-config" type="button" class="flex-1 px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 transition active:scale-[0.99]">
+                연결 적용하기
+              </button>
+              <button id="btn-disconnect-config" type="button" class="hidden px-4 py-2.5 rounded-xl text-xs font-semibold bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/50 dark:hover:bg-rose-900/50 text-rose-600 dark:text-rose-300 border border-rose-200/80 dark:border-rose-800/70 transition active:scale-[0.99]">
+                연결 해제
+              </button>
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <!-- 토스트 알림 컨테이너 -->
+  <div id="toast" class="hidden fixed bottom-20 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs sm:text-sm font-semibold shadow-xl whitespace-nowrap animate-fade-up pointer-events-none">
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ============================================================
+      // 1. 상수 및 메타데이터 정의
+      // ============================================================
+      const DUE_DATE_STR = '2027-02-26'; // 출산 예정일
+      const STORAGE_KEY = 'happo_checklist_items_v1';
+      const THEME_KEY = 'happo_checklist_theme_v1';
+      const SYNC_CFG_KEY = 'happo_checklist_sync_config_v1';
+
+      // 우선순위 그룹 메타 정보
+      const PRIORITY_META = {
+        p1: {
+          id: 'p1',
+          label: '1순위 · 지금 바로',
+          sub: '30~32주 · 품절·예약·피팅 우선',
+          shortLabel: '1순위',
+          badgeClass: 'bg-rose-100 text-rose-700 dark:bg-rose-950/70 dark:text-rose-300 border-rose-200/70 dark:border-rose-800/60',
+          barClass: 'from-rose-400 to-rose-500',
+          dotClass: 'bg-rose-500',
+        },
+        p2: {
+          id: 'p2',
+          label: '2순위 · 출산 전 필수',
+          sub: '33~35주 · 병원/조리원 출산가방 패킹',
+          shortLabel: '2순위',
+          badgeClass: 'bg-sky-100 text-sky-700 dark:bg-sky-950/70 dark:text-sky-300 border-sky-200/70 dark:border-sky-800/60',
+          barClass: 'from-sky-400 to-happo-500',
+          dotClass: 'bg-sky-500',
+        },
+        p3: {
+          id: 'p3',
+          label: '3순위 · 조리원 퇴소 전',
+          sub: '34~36주 · 신생아 맞이 집 세팅',
+          shortLabel: '3순위',
+          badgeClass: 'bg-teal-100 text-teal-700 dark:bg-teal-950/70 dark:text-teal-300 border-teal-200/70 dark:border-teal-800/60',
+          barClass: 'from-teal-400 to-emerald-500',
+          dotClass: 'bg-teal-500',
+        },
+        p4: {
+          id: 'p4',
+          label: '4순위 · 출산 후 ~ 생후 3개월',
+          sub: '조리원 생활 및 초기 육아 중 결정·대여',
+          shortLabel: '4순위',
+          badgeClass: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300 border-indigo-200/70 dark:border-indigo-800/60',
+          barClass: 'from-indigo-400 to-indigo-500',
+          dotClass: 'bg-indigo-500',
+        },
+        p5: {
+          id: 'p5',
+          label: '5순위 · 생후 4~6개월 이후',
+          sub: '이유식·뒤집기·신생아 침대 졸업 시점',
+          shortLabel: '5순위',
+          badgeClass: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700',
+          barClass: 'from-slate-400 to-slate-500',
+          dotClass: 'bg-slate-400',
+        },
+        check: {
+          id: 'check',
+          label: '구매 전 중복·누락 체크',
+          sub: '불필요한 중복 지출 방지 및 사후 점검',
+          shortLabel: '중복·체크',
+          badgeClass: 'bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300 border-amber-200/80 dark:border-amber-800/70',
+          barClass: 'from-amber-400 to-orange-500',
+          dotClass: 'bg-amber-500',
+        }
+      };
+
+      const PRIORITY_ORDER = ['p1', 'p2', 'p3', 'p4', 'p5', 'check'];
+
+      // 카테고리 목록
+      const CATEGORIES = [
+        '기저귀갈이대',
+        '유모차',
+        '카시트',
+        '트립트랩',
+        '아기침대',
+        '수유',
+        '아기띠',
+        '목욕·스킨케어',
+        '거실·장난감',
+        '아기옷',
+        '출산가방',
+        '기타'
+      ];
+
+      // ============================================================
+      // 2. 초기 데이터 (사용자의 완료 항목 + 남은 항목 + 중복 체크 전체 반영)
+      // ============================================================
+      const DEFAULT_ITEMS = [
+        // --- 1순위 · 지금 바로 (30~32주) ---
+        { id: 'r1', title: '싸이벡스 클라우드T 호환어댑터', category: '유모차', priority: 'p1', note: '공식몰 89,000원 · 재고 확인 후 미리 선구매', done: false, gift: false, price: null },
+        { id: 'r2', title: '신생아 아기침대 대여 예약', category: '아기침대', priority: 'p1', note: '다이치 리우 / 리안드림콧 · 방문 유효폭 실측 먼저', done: false, gift: false, price: null },
+        { id: 'r3', title: '가열가습기', category: '아기침대', priority: 'p1', note: '조지루시 / 스텐팟 / 끌리젠 (겨울철 품절·배송 지연 주의)', done: false, gift: false, price: null },
+        { id: 'r4', title: '수유브라', category: '출산가방', priority: 'p1', note: '모엔츠 / 오보기 / 백화점 피팅 (마더피아·와코루)', done: false, gift: false, price: null },
+        { id: 'r5', title: '모랩 원형러그 아이보리', category: '거실·장난감', priority: 'p1', note: '품절 여부 확인 필요', done: false, gift: false, price: null },
+
+        // --- 2순위 · 출산 전 필수 (33~35주 · 출산가방) ---
+        { id: 'r6', title: '입는 오버나이트', category: '출산가방', priority: 'p2', note: '라엘 / 이너시아 XL', done: false, gift: false, price: null },
+        { id: 'r7', title: '크리넥스 마이비데 캡형', category: '출산가방', priority: 'p2', note: '', done: false, gift: false, price: null },
+        { id: 'r8', title: '바디샤워티슈', category: '출산가방', priority: 'p2', note: '', done: false, gift: false, price: null },
+        { id: 'r9', title: '가그린', category: '출산가방', priority: 'p2', note: '', done: false, gift: false, price: null },
+        { id: 'r10', title: '무압박 양말', category: '출산가방', priority: 'p2', note: '', done: false, gift: false, price: null },
+        { id: 'r11', title: '슬리퍼', category: '출산가방', priority: 'p2', note: '산후 부종 고려 여유 사이즈·미끄럼 방지', done: false, gift: false, price: null },
+        { id: 'r12', title: '메쉬복대 / 복직근 산후복대', category: '출산가방', priority: 'p2', note: '무소음 찍찍이', done: false, gift: false, price: null },
+        { id: 'r13', title: '제왕절개 아쿠아 스킨커버 방수테이프', category: '출산가방', priority: 'p2', note: '제왕절개 대비용', done: false, gift: false, price: null },
+        { id: 'r14', title: '손목 보호대', category: '출산가방', priority: 'p2', note: '아나파 네오프렌 / 엠오오', done: false, gift: false, price: null },
+        { id: 'r15', title: '모유저장팩', category: '출산가방', priority: 'p2', note: '마더케이', done: false, gift: false, price: null },
+        { id: 'r16', title: '대용량 텀블러 1.2L', category: '출산가방', priority: 'p2', note: '한 손 수유 시 편리한 빨대형 추천', done: false, gift: false, price: null },
+        { id: 'r17', title: '개별포장 주름 빨대', category: '출산가방', priority: 'p2', note: '', done: false, gift: false, price: null },
+        { id: 'r18', title: '스위치 멀티탭 2구', category: '출산가방', priority: 'p2', note: '', done: false, gift: false, price: null },
+        { id: 'r19', title: '핸드폰 거치대', category: '출산가방', priority: 'p2', note: '', done: false, gift: false, price: null },
+        { id: 'r20', title: '소독 티슈', category: '출산가방', priority: 'p2', note: '', done: false, gift: false, price: null },
+        { id: 'r21', title: '걸이식 파우치', category: '출산가방', priority: 'p2', note: '', done: false, gift: false, price: null },
+        { id: 'r22', title: '가위', category: '출산가방', priority: 'p2', note: '', done: false, gift: false, price: null },
+        { id: 'r23', title: '뽑아쓰는 일회용 수세미·세제', category: '출산가방', priority: 'p2', note: '', done: false, gift: false, price: null },
+        { id: 'r24', title: '세면도구', category: '출산가방', priority: 'p2', note: '수건 · 로션 · 립밤 · 빗', done: false, gift: false, price: null },
+        { id: 'r25', title: '튼살크림·오일', category: '출산가방', priority: 'p2', note: '기존 사용품 패킹 확인', done: false, gift: false, price: null },
+        { id: 'r26', title: '신분증·산후수첩', category: '출산가방', priority: 'p2', note: '출산·입소 필수 서류', done: false, gift: false, price: null },
+        { id: 'r62', title: '피부염·기저귀발진 디판테놀크림', category: '출산가방', priority: 'p2', note: '비판텐과 동일 성분 · 유두/발진 겸용 중복 확인', done: false, gift: false, price: null },
+        { id: 'r63', title: '아기 손톱깎이', category: '출산가방', priority: 'p2', note: '손톱트리머 구매 완료 · 중복 필요 여부 확인', done: false, gift: false, price: null },
+        { id: 'r64', title: '온습도계 (출산가방용)', category: '출산가방', priority: 'p2', note: '아기침대 항목과 중복 표기 · 1~2개 수량 확정', done: false, gift: false, price: null },
+
+        // --- 3순위 · 조리원 퇴소 전 (34~36주 · 집 세팅) ---
+        { id: 'r27', title: '하기스 네이쳐메이드 기저귀 1단계', category: '기저귀갈이대', priority: 'p3', note: '초반에는 소량만 준비 권장', done: false, gift: false, price: null },
+        { id: 'r28', title: '베베숲 물티슈', category: '기저귀갈이대', priority: 'p3', note: '시그니처 블루 / 제로 (레드가 가장 두꺼움)', done: false, gift: false, price: null },
+        { id: 'r29', title: '다이소 쓰레기통 탈취제', category: '기저귀갈이대', priority: 'p3', note: '', done: false, gift: false, price: null },
+        { id: 'r30', title: '쏜스백 M', category: '기저귀갈이대', priority: 'p3', note: '냄새 차단용 배변 봉투', done: false, gift: false, price: null },
+        { id: 'r31', title: '분유포트 출수형', category: '수유', priority: 'p3', note: '라비킷 / 아이닉 추천 다수', done: false, gift: false, price: null },
+        { id: 'r32', title: '젖병세제·젖병소독솔', category: '수유', priority: 'p3', note: '', done: false, gift: false, price: null },
+        { id: 'r33', title: '수유쿠션', category: '수유', priority: 'p3', note: '허리 부담 완화용 필수', done: false, gift: false, price: null },
+        { id: 'r34', title: '유팡 젖병소독기', category: '수유', priority: 'p3', note: '36.6 베이비하우스 3종 트레이 · 브레짜 세척기 중복 확인', done: false, gift: false, price: null },
+        { id: 'r35', title: '아기욕조', category: '목욕·스킨케어', priority: 'p3', note: '말랑하니 / 온다베이비 플러스 / 슈너글', done: false, gift: false, price: null },
+        { id: 'r36', title: '신생아 보조 욕조 2개', category: '목욕·스킨케어', priority: 'p3', note: '다이소 / 쿠팡', done: false, gift: false, price: null },
+        { id: 'r37', title: '아기수전', category: '목욕·스킨케어', priority: 'p3', note: '닥터피엘 추천 다수 / 대림바스', done: false, gift: false, price: null },
+        { id: 'r38', title: '세면대 아기비데', category: '목욕·스킨케어', priority: 'p3', note: '포프베베 (허리 부담 줄이는 데 유리)', done: false, gift: false, price: null },
+        { id: 'r39', title: '로션', category: '목욕·스킨케어', priority: 'p3', note: '아이홉 로션세트 샘플 써보고 결정', done: false, gift: false, price: null },
+        { id: 'r40', title: '아토팜 수딩젤 · 베이비워시', category: '목욕·스킨케어', priority: 'p3', note: '', done: false, gift: false, price: null },
+        { id: 'r41', title: '쁘리마쥬', category: '목욕·스킨케어', priority: 'p3', note: '엉덩이 클렌저·오일 / 태열·기저귀 크림', done: false, gift: false, price: null },
+        { id: 'r42', title: '몽디에스', category: '목욕·스킨케어', priority: 'p3', note: '엉덩이 클렌저 / 기초템', done: false, gift: false, price: null },
+        { id: 'r43', title: '비판텐 (약국)', category: '목욕·스킨케어', priority: 'p3', note: '기저귀 발진 크림 · 디판테놀 유두연고와 겸용', done: false, gift: false, price: null },
+        { id: 'r44', title: '손소독제', category: '목욕·스킨케어', priority: 'p3', note: '', done: false, gift: false, price: null },
+        { id: 'r45', title: '헤어브러쉬', category: '목욕·스킨케어', priority: 'p3', note: '', done: false, gift: false, price: null },
+        { id: 'r46', title: '브라운 체온계', category: '아기침대', priority: 'p3', note: '6030 / 6525 야간모드 기능', done: false, gift: false, price: null },
+        { id: 'r47', title: '온습도계', category: '아기침대', priority: 'p3', note: '마더케이 / 다이소', done: false, gift: false, price: null },
+        { id: 'r48', title: '홈캠', category: '아기침대', priority: 'p3', note: '이글루', done: false, gift: false, price: null },
+        { id: 'r49', title: '두상베개', category: '아기침대', priority: 'p3', note: '라비킷 / 아이누오 · 낮·보호자 관찰 시 사용 권장', done: false, gift: false, price: null },
+        { id: 'r50', title: '아기달력', category: '아기침대', priority: 'p3', note: '', done: false, gift: false, price: null },
+
+        // --- 4순위 · 출산 후 ~ 생후 3개월 ---
+        { id: 'r51', title: '분유', category: '수유', priority: 'p4', note: '조리원에서 먹여보고 결정', done: false, gift: false, price: null },
+        { id: 'r52', title: '바이오가이아 유산균+비타민D', category: '수유', priority: 'p4', note: '냉장보관 여부 확인', done: false, gift: false, price: null },
+        { id: 'r53', title: '트립트랩 뉴본세트', category: '트립트랩', priority: 'p4', note: '대여 / 당근 결정', done: false, gift: false, price: null },
+        { id: 'r54', title: '베이비뵨 바운서', category: '거실·장난감', priority: 'p4', note: '대여 알아보기', done: false, gift: false, price: null },
+        { id: 'r55', title: '타이니 모빌', category: '거실·장난감', priority: 'p4', note: '', done: false, gift: false, price: null },
+        { id: 'r56', title: '아기띠 1종 최종 선택', category: '아기띠', priority: 'p4', note: '포그내 3개월 / 에르고 옴니브리즈·디럭스(27.5·힙시트 39.9) / 아이엔젤 닥터다이얼 폴드에어(힙시트 34.9) / 님블 60 실버팍스 / 케라타 슬링', done: false, gift: false, price: null },
+        { id: 'r57', title: '비비엔다 이불·원형러그', category: '거실·장난감', priority: 'p4', note: '', done: false, gift: false, price: null },
+
+        // --- 5순위 · 생후 4~6개월 이후 ---
+        { id: 'r58', title: '트립트랩 트레이커버', category: '트립트랩', priority: 'p5', note: '이유식 시작할 때쯤 구매', done: false, gift: false, price: null },
+        { id: 'r59', title: '구강티슈', category: '목욕·스킨케어', priority: 'p5', note: '이 나오기 시작하면 사용', done: false, gift: false, price: null },
+        { id: 'r60', title: '폴더매트', category: '거실·장난감', priority: 'p5', note: '모노맷 / 크림하우스', done: false, gift: false, price: null },
+        { id: 'r61', title: '유아 침대·매트리스', category: '아기침대', priority: 'p5', note: '일룸 쿠시노 저상형 / 홈앤힐 휴고플러스 / 엘라비아 S6', done: false, gift: false, price: null },
+
+        // --- 구매 전 중복·누락 체크 ---
+        { id: 'c1', title: '신생아 50~60사이즈 긴팔 내복·바디슈트 추가 여부', category: '아기옷', priority: 'check', note: '현재 베냇저고리 1 · 베넷슈트 1만 보유 (2월 말 겨울 출산)', done: false, gift: false, price: null },
+        { id: 'c2', title: '유팡 소독기 중복 확인', category: '수유', priority: 'check', note: '브레짜 젖병세척기 구매 완료 → UV 소독용 별도 필요 여부 확인', done: false, gift: false, price: null },
+        { id: 'c3', title: '아기 손톱깎이 중복 확인', category: '출산가방', priority: 'check', note: '손톱트리머 구매 완료 → 초기엔 트리머로 충분할지 체크', done: false, gift: false, price: null },
+        { id: 'c4', title: '디판테놀크림·비판텐 중복 정리', category: '목욕·스킨케어', priority: 'check', note: '동일 성분 연고 · 1~2개로 유두·발진 겸용', done: false, gift: false, price: null },
+        { id: 'c5', title: '온습도계 수량 확정', category: '아기침대', priority: 'check', note: '아기침대·출산가방 중복 표기 (1개 vs 집·조리원용 2개)', done: false, gift: false, price: null },
+        { id: 'c6', title: '욕조 구성 확정', category: '목욕·스킨케어', priority: 'check', note: '메인 욕조 1개 + 보조 대야 1~2개로 압축', done: false, gift: false, price: null },
+        { id: 'c7', title: '스킨케어 브랜드 압축', category: '목욕·스킨케어', priority: 'check', note: '아토팜·쁘리마쥬·몽디에스·아이홉 중 종류별 1개씩 선택', done: false, gift: false, price: null },
+        { id: 'c8', title: '싸이벡스 카시트 수령 후 7일 이내 불량 확인', category: '카시트', priority: 'check', note: '정품등록 완료 · 무상수리 및 사고 교환 보증 점검', done: false, gift: false, price: null },
+
+        // --- 이미 완료된 구매·선물 항목 ([x]) ---
+        { id: 'd1', title: '도노도노 4세대 아기 트롤리 기저귀갈이대 + 방수패드', category: '기저귀갈이대', priority: 'p3', note: '네이버 공홈 구매완료 · 5,000원 적립', done: true, gift: false, price: 179000 },
+        { id: 'd2', title: '말랑하니 방수패드 미듐', category: '기저귀갈이대', priority: 'p3', note: '양말 사은품 포함', done: true, gift: false, price: 16000 },
+        { id: 'd3', title: '유한킴벌리 디펜드 안심깔개매트', category: '기저귀갈이대', priority: 'p3', note: '1/4등분해서 사용하기', done: true, gift: false, price: null },
+        { id: 'd4', title: '매직캔 쓰레기통 27L 전용봉투', category: '기저귀갈이대', priority: 'p3', note: '쿠팡 구매 · 6.6/2', done: true, gift: false, price: null },
+        { id: 'd5', title: '가규 리빙박스 L 2개 (아이보리) / 핸들수납 3개 (화이트)', category: '기저귀갈이대', priority: 'p3', note: '', done: true, gift: false, price: null },
+        { id: 'd6', title: '에뜨와 천기저귀 손수건 5장', category: '기저귀갈이대', priority: 'p3', note: '선물 수령', done: true, gift: true, price: null },
+        { id: 'd7', title: '밤부베베 시그니처 엠버손수건 퓨어 10장', category: '기저귀갈이대', priority: 'p3', note: '', done: true, gift: false, price: null },
+        { id: 'd8', title: '부가부 드래곤플라이 플러스 절충형 (토프)', category: '유모차', priority: 'p1', note: '12.5 어머님 선물 · 신세계강남 / 잠실롯백 확인', done: true, gift: true, price: 1650000 },
+        { id: 'd9', title: '싸이벡스 바구니 카시트 클라우드T (세피아블랙)', category: '카시트', priority: 'p1', note: '11.22 엄마아빠 선물 · 네이버공홈 정품등록완', done: true, gift: true, price: null },
+        { id: 'd10', title: '싸이벡스 제로나T 플러스 (미라지그레이)', category: '카시트', priority: 'p1', note: '11.22 엄마아빠 선물 · 보증 2년 정품등록완', done: true, gift: true, price: null },
+        { id: 'd11', title: '싸이벡스 베이스T', category: '카시트', priority: 'p1', note: '보증 3년 · 카시트 3종 합계 1,450,450원 / 43,000 적립', done: true, gift: true, price: 1450450 },
+        { id: 'd12', title: '트립트랩 화이트워시', category: '트립트랩', priority: 'p4', note: '형님 선물 · 정품등록완', done: true, gift: true, price: null },
+        { id: 'd13', title: '말랑하니 백색소음기 내츄럴우드', category: '아기침대', priority: 'p3', note: '', done: true, gift: false, price: 33100 },
+        { id: 'd14', title: '밍크뮤이 두꺼운요 1 / 방수매트 1 / 극세사담요 1', category: '아기침대', priority: 'p3', note: '선물 수령', done: true, gift: true, price: null },
+        { id: 'd15', title: '브레짜 젖병세척기', category: '수유', priority: 'p3', note: '무신사 블프 구매', done: true, gift: false, price: 313650 },
+        { id: 'd16', title: '더블하트 베이직 세트 (젖병 4개)', category: '수유', priority: 'p3', note: '칫솔·쪽쪽이 증정', done: true, gift: false, price: null },
+        { id: 'd17', title: '마더케이 수유패드 · 수유티슈', category: '수유', priority: 'p2', note: '', done: true, gift: false, price: 35500 },
+        { id: 'd18', title: '모윰 올실리콘 쪽쪽이 1개', category: '수유', priority: 'p3', note: '', done: true, gift: false, price: 11000 },
+        { id: 'd19', title: '목욕타월', category: '목욕·스킨케어', priority: 'p3', note: '', done: true, gift: false, price: null },
+        { id: 'd20', title: '손톱트리머', category: '목욕·스킨케어', priority: 'p3', note: '', done: true, gift: false, price: null },
+        { id: 'd21', title: '아기면봉', category: '목욕·스킨케어', priority: 'p3', note: '', done: true, gift: false, price: null },
+        { id: 'd22', title: '아기체육관', category: '거실·장난감', priority: 'p4', note: '장민 선물', done: true, gift: true, price: null },
+        { id: 'd23', title: '아기 양말 3개', category: '아기옷', priority: 'p3', note: '', done: true, gift: false, price: null },
+        { id: 'd24', title: '아기모자 2개', category: '아기옷', priority: 'p3', note: '딸꾹질 할 때 사용', done: true, gift: false, price: null },
+        { id: 'd25', title: '손싸개 2 / 발싸개', category: '아기옷', priority: 'p3', note: '', done: true, gift: false, price: null },
+        { id: 'd26', title: '마더케이 디아 세탁세제', category: '아기옷', priority: 'p3', note: '', done: true, gift: false, price: null },
+        { id: 'd27', title: '한샘 메쉬 건조대', category: '아기옷', priority: 'p3', note: '쿠팡 구매', done: true, gift: false, price: 59000 },
+        { id: 'd28', title: '에뜨와 가운 2 / 속싸개 2 / 배냇저고리 1 / 목욕수건 1', category: '아기옷', priority: 'p3', note: '선물 수령', done: true, gift: true, price: null },
+        { id: 'd29', title: '스와들업 1개', category: '아기옷', priority: 'p3', note: '직접 구매', done: true, gift: false, price: null },
+        { id: 'd30', title: '폴로 아기옷 70', category: '아기옷', priority: 'p5', note: '윤영·아연 선물', done: true, gift: true, price: null },
+        { id: 'd31', title: '베네베네 아기옷 80', category: '아기옷', priority: 'p5', note: '희희 선물', done: true, gift: true, price: null },
+        { id: 'd32', title: '밍크뮤이 아기옷 80 / 양말 1', category: '아기옷', priority: 'p5', note: '서연님 선물', done: true, gift: true, price: null },
+        { id: 'd33', title: '아뜰리에슈 블랭킷 파리 / 턱받이 1', category: '아기옷', priority: 'p3', note: '자기애 선물', done: true, gift: true, price: null },
+        { id: 'd34', title: '쏭스베이비 스와들업 1 / 베넷슈트 1', category: '아기옷', priority: 'p3', note: '', done: true, gift: false, price: 35000 },
+        { id: 'd35', title: '코니 턱받이 3개', category: '아기옷', priority: 'p3', note: '수진님 선물', done: true, gift: true, price: null },
+        { id: 'd36', title: '신생아 옷걸이', category: '아기옷', priority: 'p3', note: '', done: true, gift: false, price: null },
+        { id: 'd37', title: '압박스타킹 솔리디아 나이트웰니스 의료용 ML', category: '출산가방', priority: 'p2', note: '', done: true, gift: false, price: 98000 }
+      ];
+
+      // ============================================================
+      // 3. 애플리케이션 상태 & localStorage 안전 헬퍼
+      // ============================================================
+      let state = {
+        items: [],
+        tab: 'priority',        // 'priority' | 'category' | 'check' | 'done'
+        search: '',
+        hideCompleted: true,    // 우선순위/카테고리 탭에서 완료 항목 숨김 여부
+        selectedChip: 'all',    // 퀵 필터 칩 선택 값
+        collapsed: {},          // 접힌 그룹 ID 맵
+        confirmCallback: null,
+        toastTimer: null,
+        lastRemoteIds: [],      // 마지막 동기화 문서 ID 목록
+        customSyncEmbed: null,  // 사용자가 직접 입력해 다운로드 HTML에 포함할 선택 설정
+        localStorageAvailable: false
+      };
+
+      function checkLocalStorage() {
+        try {
+          const testKey = '__happo_storage_test__';
+          window.localStorage.setItem(testKey, '1');
+          window.localStorage.removeItem(testKey);
+          return true;
+        } catch (err) {
+          return false;
+        }
+      }
+
+      function saveLocalItems(items) {
+        if (!state.localStorageAvailable) return;
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+        } catch (err) {
+          console.warn('기기 내 자동 저장 실패:', err);
+        }
+      }
+
+      function loadLocalItems() {
+        if (!state.localStorageAvailable) return null;
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            return normalizeItems(parsed);
+          }
+        } catch (err) {
+          console.warn('기기 저장 목록 읽기 실패:', err);
+        }
+        return null;
+      }
+
+      function saveLocalSyncConfig(appId, configObj) {
+        if (!state.localStorageAvailable) return;
+        try {
+          window.localStorage.setItem(SYNC_CFG_KEY, JSON.stringify({ appId, config: configObj }));
+        } catch (err) {
+          console.warn('동기화 설정 로컬 저장 실패:', err);
+        }
+      }
+
+      function loadLocalSyncConfig() {
+        if (!state.localStorageAvailable) return null;
+        try {
+          const raw = window.localStorage.getItem(SYNC_CFG_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.config && parsed.config.apiKey && parsed.config.projectId) {
+            return parsed;
+          }
+        } catch (err) {
+          console.warn('동기화 설정 로컬 읽기 실패:', err);
+        }
+        return null;
+      }
+
+      function clearLocalSyncConfig() {
+        if (!state.localStorageAvailable) return;
+        try {
+          window.localStorage.removeItem(SYNC_CFG_KEY);
+        } catch (err) {
+          console.warn('동기화 설정 로컬 삭제 실패:', err);
+        }
+      }
+
+      // 기본 항목에 정렬 순서(order) 부여
+      function normalizeItems(list) {
+        return list.map((item, idx) => ({
+          id: String(item.id || ('u_' + Date.now() + '_' + idx)),
+          title: String(item.title || ''),
+          category: CATEGORIES.includes(item.category) ? item.category : '기타',
+          priority: PRIORITY_META[item.priority] ? item.priority : 'p3',
+          note: item.note ? String(item.note) : '',
+          done: Boolean(item.done),
+          gift: Boolean(item.gift),
+          price: item.price !== null && item.price !== undefined && item.price !== '' && !isNaN(item.price) ? Number(item.price) : null,
+          order: typeof item.order === 'number' ? item.order : idx
+        }));
+      }
+
+      // 초기 목록 로드 우선순위: 이 기기 저장(localStorage) → HTML 내장 JSON → 기본 목록
+      function loadItems() {
+        const localSaved = loadLocalItems();
+        if (localSaved && localSaved.length > 0) {
+          return localSaved;
+        }
+        try {
+          const embeddedEl = document.getElementById('embedded-happo-data');
+          if (embeddedEl && embeddedEl.textContent && embeddedEl.textContent.trim() !== 'null') {
+            const parsed = JSON.parse(embeddedEl.textContent);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              return normalizeItems(parsed);
+            }
+          }
+        } catch (err) {
+          console.warn('내장 체크리스트 데이터를 불러오지 못해 기본 목록을 사용합니다:', err);
+        }
+        return normalizeItems(JSON.parse(JSON.stringify(DEFAULT_ITEMS)));
+      }
+
+      // JSON 문자열 또는 Firebase 콘솔 복사 코드 안전 파싱
+      function parseFirebaseConfigInput(raw) {
+        const trimmed = String(raw || '').trim();
+        if (!trimmed) return null;
+        try {
+          return JSON.parse(trimmed);
+        } catch (_) {
+          const match = trimmed.match(/\{[\s\S]*\}/);
+          if (!match) {
+            throw new Error('설정 중괄호({ ... })를 찾을 수 없습니다.');
+          }
+          const normalized = match[0]
+            .replace(/^\s*\/\/.*$/gm, '')
+            .replace(/\/\*[\s\S]*?\*\//g, '')
+            .replace(/,\s*([}\]])/g, '$1')
+            .replace(/'([^'\\]*(\\.[^'\\]*)*)'/g, '"$1"')
+            .replace(/([{,]\s*)(apiKey|authDomain|projectId|storageBucket|messagingSenderId|appId|measurementId|databaseURL)\s*:/g, '$1"$2":');
+          return JSON.parse(normalized);
+        }
+      }
+
+      // 실시간 동기화 및 자동 저장 상태 UI 갱신
+      function setSyncState({ mode, label, userId, appId, detail }) {
+        const dot = document.getElementById('sync-dot');
+        const statusLabel = document.getElementById('sync-status-label');
+        const uidWrap = document.getElementById('sync-uid-wrap');
+        const uidVal = document.getElementById('sync-uid-value');
+        const modalBadge = document.getElementById('modal-sync-badge');
+        const modalDesc = document.getElementById('modal-sync-desc');
+        const modalMeta = document.getElementById('modal-sync-meta');
+        const modalAppId = document.getElementById('modal-app-id');
+        const modalUserId = document.getElementById('modal-user-id');
+        const disconnectBtn = document.getElementById('btn-disconnect-config');
+
+        if (statusLabel) statusLabel.textContent = label || '상태 확인 중';
+        if (modalBadge) modalBadge.textContent = label || '상태 확인 중';
+
+        if (dot) {
+          dot.className = 'w-2 h-2 rounded-full';
+          if (mode === 'connected') dot.classList.add('bg-emerald-500');
+          else if (mode === 'local') dot.classList.add('bg-happo-500');
+          else if (mode === 'syncing') dot.classList.add('bg-happo-500', 'animate-pulse');
+          else if (mode === 'error') dot.classList.add('bg-rose-500');
+          else dot.classList.add('bg-slate-400');
+        }
+
+        if (modalBadge) {
+          if (mode === 'connected') {
+            modalBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300';
+            modalDesc.textContent = detail || '실시간 양방향 동기화가 활성화되어 있습니다. 체크·수정·추가 시 부부 휴대폰에 즉시 반영되며 이 기기에도 자동 백업됩니다.';
+          } else if (mode === 'local') {
+            modalBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-happo-100 dark:bg-happo-950/70 text-happo-700 dark:text-happo-300';
+            modalDesc.textContent = detail || '이 기기 브라우저(localStorage)에 자동 저장 중입니다. 새로고침해도 유지됩니다. 부부 휴대폰끼리 실시간 공유하려면 아래 3번에서 Firebase를 연결하세요.';
+          } else if (mode === 'syncing') {
+            modalBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-happo-100 dark:bg-happo-950/70 text-happo-700 dark:text-happo-300';
+            modalDesc.textContent = detail || '클라우드 저장소와 동기화하는 중입니다...';
+          } else if (mode === 'error') {
+            modalBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300';
+            modalDesc.textContent = detail || '실시간 연결 중 오류가 발생했습니다. 현재 변경 사항은 이 기기에 자동 저장됩니다.';
+          } else {
+            modalBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200';
+            modalDesc.textContent = detail || '브라우저 보안 설정으로 자동 저장을 사용할 수 없습니다. HTML 다운로드나 JSON 백업을 이용해 주세요.';
+          }
+        }
+
+        if (disconnectBtn) {
+          disconnectBtn.classList.toggle('hidden', !loadLocalSyncConfig());
+        }
+
+        if (userId) {
+          if (uidWrap) uidWrap.classList.remove('hidden');
+          if (uidVal) uidVal.textContent = userId;
+          if (modalMeta) modalMeta.classList.remove('hidden');
+          if (modalAppId) modalAppId.textContent = appId || 'default-app-id';
+          if (modalUserId) modalUserId.textContent = userId;
+        } else {
+          if (uidWrap) uidWrap.classList.add('hidden');
+          if (modalMeta) modalMeta.classList.add('hidden');
+        }
+      }
+
+      // 테마 초기화 (기기 저장 값 우선 → 시스템 테마)
+      function initTheme() {
+        try {
+          if (state.localStorageAvailable) {
+            const saved = window.localStorage.getItem(THEME_KEY);
+            if (saved === 'dark') {
+              document.documentElement.classList.add('dark');
+              return;
+            }
+            if (saved === 'light') {
+              document.documentElement.classList.remove('dark');
+              return;
+            }
+          }
+          if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (err) {
+          console.warn('테마 설정 읽기 오류:', err);
+        }
+      }
+
+      function toggleTheme() {
+        const isDark = document.documentElement.classList.toggle('dark');
+        if (state.localStorageAvailable) {
+          try {
+            window.localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+          } catch (err) {
+            console.warn('테마 저장 실패:', err);
+          }
+        }
+      }
+
+      // XSS 방지를 위한 HTML 이스케이프
+      function escapeHtml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // 원화 포맷팅
+      function formatKRW(num) {
+        return Number(num || 0).toLocaleString('ko-KR') + '원';
+      }
+
+      // 토스트 메시지 표시
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.classList.remove('hidden');
+        if (state.toastTimer) clearTimeout(state.toastTimer);
+        state.toastTimer = setTimeout(() => {
+          toast.classList.add('hidden');
+        }, 2500);
+      }
+
+      // 커스텀 확인 모달 열기
+      function openConfirm(title, message, okLabel, onOk) {
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-message').textContent = message;
+        document.getElementById('btn-confirm-ok').textContent = okLabel || '확인';
+        state.confirmCallback = onOk;
+        document.getElementById('confirm-modal').classList.remove('hidden');
+      }
+
+      function closeConfirm() {
+        document.getElementById('confirm-modal').classList.add('hidden');
+        state.confirmCallback = null;
+      }
+
+      // D-Day 및 임신 주수 자동 계산 (2027-02-26 기준)
+      function updateDDayBanner() {
+        try {
+          const now = new Date();
+          const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+          const due = new Date(2027, 1, 26); // 2027년 2월 26일 (월은 0부터)
+          const diffDays = Math.round((due - today) / (1000 * 60 * 60 * 24));
+          const ddayEl = document.getElementById('badge-dday');
+          const weekEl = document.getElementById('badge-weeks');
+
+          if (diffDays > 0) {
+            ddayEl.textContent = `D-${diffDays}`;
+          } else if (diffDays === 0) {
+            ddayEl.textContent = 'D-DAY 🎉';
+          } else {
+            ddayEl.textContent = `D+${Math.abs(diffDays)}`;
+          }
+
+          // 전체 임신 280일(40주) 기준 주차 계산
+          const elapsedDays = 280 - diffDays;
+          if (elapsedDays >= 0 && elapsedDays <= 294) {
+            const weeks = Math.floor(elapsedDays / 7);
+            const days = elapsedDays % 7;
+            weekEl.textContent = `임신 ${weeks}주 ${days}일차`;
+          } else if (elapsedDays > 294) {
+            weekEl.textContent = '하뽀 탄생 축하해요';
+          } else {
+            weekEl.textContent = '출산 준비 중';
+          }
+        } catch (err) {
+          console.warn('D-Day 계산 오류:', err);
+        }
+      }
+
+      // ============================================================
+      // 4. 통계 및 상단 대시보드 렌더링
+      // ============================================================
+      function renderDashboard() {
+        const allItems = state.items;
+        const totalCount = allItems.length;
+        const doneCount = allItems.filter(i => i.done).length;
+        const remainCount = totalCount - doneCount;
+        const percent = totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0;
+
+        const urgentRemain = allItems.filter(i => !i.done && i.priority === 'p1').length;
+        const checkRemain = allItems.filter(i => !i.done && i.priority === 'check').length;
+
+        let selfSpend = 0;
+        let giftSpend = 0;
+        allItems.forEach(item => {
+          if (item.done && item.price && Number(item.price) > 0) {
+            if (item.gift) giftSpend += Number(item.price);
+            else selfSpend += Number(item.price);
+          }
+        });
+
+        document.getElementById('summary-done-text').textContent = `${doneCount}개`;
+        document.getElementById('summary-remain-text').textContent = `${remainCount}개`;
+        document.getElementById('summary-percent').textContent = `${percent}%`;
+        document.getElementById('summary-bar').style.width = `${percent}%`;
+
+        document.getElementById('stat-urgent').textContent = urgentRemain;
+        document.getElementById('stat-remaining').textContent = remainCount;
+        document.getElementById('stat-check').textContent = checkRemain;
+        document.getElementById('stat-done').textContent = doneCount;
+
+        document.getElementById('spend-self').textContent = formatKRW(selfSpend);
+        document.getElementById('spend-gift').textContent = formatKRW(giftSpend);
+      }
+
+      // ============================================================
+      // 5. 탭, 토글, 칩 렌더링
+      // ============================================================
+      function renderControls() {
+        // 탭 활성 스타일
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          const isActive = btn.dataset.tab === state.tab;
+          if (isActive) {
+            btn.className = 'tab-btn flex-1 min-w-[88px] px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-white dark:bg-slate-800 text-happo-600 dark:text-happo-400 shadow-sm';
+          } else {
+            btn.className = 'tab-btn flex-1 min-w-[88px] px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200';
+          }
+        });
+
+        // 완료 항목 숨김 버튼 상태 (완료 탭일 땐 비활성화 느낌)
+        const toggleBtn = document.getElementById('btn-toggle-completed');
+        const toggleDot = document.getElementById('toggle-dot');
+        const toggleLabel = document.getElementById('toggle-completed-label');
+        if (state.tab === 'done') {
+          toggleBtn.classList.add('opacity-40', 'pointer-events-none');
+        } else {
+          toggleBtn.classList.remove('opacity-40', 'pointer-events-none');
+        }
+
+        if (state.hideCompleted) {
+          toggleDot.className = 'w-2 h-2 rounded-full bg-happo-500';
+          toggleLabel.textContent = '남은 항목만 보기';
+        } else {
+          toggleDot.className = 'w-2 h-2 rounded-full bg-slate-300 dark:bg-slate-600';
+          toggleLabel.textContent = '완료 포함 보기';
+        }
+
+        // 검색 클리어 버튼
+        document.getElementById('btn-clear-search').classList.toggle('hidden', !state.search);
+
+        // 칩 렌더링
+        const chipContainer = document.getElementById('filter-chips');
+        let chips = [];
+
+        if (state.tab === 'priority') {
+          chips = [{ id: 'all', label: '전체' }].concat(
+            ['p1', 'p2', 'p3', 'p4', 'p5'].map(pid => ({ id: pid, label: PRIORITY_META[pid].shortLabel }))
+          );
+        } else if (state.tab === 'category') {
+          chips = [{ id: 'all', label: '전체 카테고리' }].concat(
+            CATEGORIES.map(cat => ({ id: cat, label: cat }))
+          );
+        } else if (state.tab === 'done') {
+          chips = [
+            { id: 'all', label: '전체 완료' },
+            { id: 'self', label: '직접 구매' },
+            { id: 'gift', label: '선물 🎁' }
+          ];
+        } else {
+          chips = [];
+        }
+
+        if (chips.length === 0) {
+          chipContainer.classList.add('hidden');
+          chipContainer.innerHTML = '';
+        } else {
+          chipContainer.classList.remove('hidden');
+          chipContainer.innerHTML = chips.map(chip => {
+            const active = state.selectedChip === chip.id;
+            const cls = active
+              ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-slate-900 dark:border-white shadow-sm'
+              : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700';
+            return `<button type="button" data-chip="${escapeHtml(chip.id)}" class="chip-btn px-3 py-1.5 rounded-full text-xs font-semibold border whitespace-nowrap transition active:scale-95 ${cls}">${escapeHtml(chip.label)}</button>`;
+          }).join('');
+        }
+      }
+
+      // ============================================================
+      // 6. 항목 필터링 & 그룹화 렌더링
+      // ============================================================
+      function matchesSearch(item, q) {
+        if (!q) return true;
+        const lower = q.toLowerCase();
+        return (
+          (item.title && item.title.toLowerCase().includes(lower)) ||
+          (item.note && item.note.toLowerCase().includes(lower)) ||
+          (item.category && item.category.toLowerCase().includes(lower))
+        );
+      }
+
+      function buildItemRowHtml(item, viewMode) {
+        const pMeta = PRIORITY_META[item.priority] || PRIORITY_META.p3;
+        const isDone = item.done;
+
+        const secondaryBadge = viewMode === 'category'
+          ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold border ${pMeta.badgeClass}">${escapeHtml(pMeta.shortLabel)}</span>`
+          : `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${escapeHtml(item.category)}</span>`;
+
+        const giftBadge = item.gift
+          ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold bg-pink-50 dark:bg-pink-950/60 text-pink-600 dark:text-pink-300 border border-pink-200/70 dark:border-pink-800/60">선물 🎁</span>`
+          : '';
+
+        const priceBadge = item.price && Number(item.price) > 0
+          ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300">${escapeHtml(formatKRW(item.price))}</span>`
+          : '';
+
+        return `
+          <div class="group flex items-start gap-3 px-4 sm:px-5 py-3.5 transition-colors hover:bg-slate-50/90 dark:hover:bg-slate-800/40 ${isDone ? 'opacity-65' : ''}">
+            <!-- 체크박스 버튼 -->
+            <button type="button" data-toggle-id="${escapeHtml(item.id)}" aria-label="${escapeHtml(item.title)} 체크 전환"
+              class="check-pop mt-0.5 w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 ${
+                isDone
+                  ? 'bg-emerald-500 border-emerald-500 text-white'
+                  : 'bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-600 hover:border-happo-400'
+              }">
+              ${isDone ? `
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+              ` : ''}
+            </button>
+
+            <!-- 항목 내용 -->
+            <div data-toggle-id="${escapeHtml(item.id)}" class="flex-1 min-w-0 cursor-pointer select-none">
+              <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
+                <span class="text-sm sm:text-[15px] font-semibold leading-snug break-keep ${
+                  isDone ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-800 dark:text-slate-100'
+                }">${escapeHtml(item.title)}</span>
+                ${secondaryBadge}
+                ${giftBadge}
+                ${priceBadge}
+              </div>
+              ${item.note ? `<p class="text-xs leading-relaxed text-slate-500 dark:text-slate-400 break-keep">${escapeHtml(item.note)}</p>` : ''}
+            </div>
+
+            <!-- 수정 버튼 -->
+            <button type="button" data-edit-id="${escapeHtml(item.id)}" aria-label="${escapeHtml(item.title)} 수정"
+              class="p-2 -mr-1 rounded-xl text-slate-400 hover:text-happo-600 hover:bg-happo-50 dark:hover:bg-slate-800 dark:hover:text-happo-400 transition shrink-0">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+              </svg>
+            </button>
+          </div>
+        `;
+      }
+
+      function renderGroupCard(groupKey, title, subtitle, dotClass, barClass, items, viewMode) {
+        const total = items.length;
+        const done = items.filter(i => i.done).length;
+        const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+        const isCollapsed = !!state.collapsed[groupKey];
+
+        return `
+          <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden animate-fade-up">
+            <!-- 그룹 헤더 (아코디언 토글) -->
+            <button type="button" data-collapse-key="${escapeHtml(groupKey)}"
+              class="w-full px-5 py-4 flex items-center justify-between gap-3 text-left hover:bg-slate-50/60 dark:hover:bg-slate-800/30 transition">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0 ${dotClass}"></span>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <h2 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">${escapeHtml(title)}</h2>
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${done}/${total}</span>
+                  </div>
+                  ${subtitle ? `<p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">${escapeHtml(subtitle)}</p>` : ''}
+                </div>
+              </div>
+
+              <div class="flex items-center gap-3 shrink-0">
+                <div class="hidden sm:block w-20 h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                  <div class="h-full rounded-full bg-gradient-to-r ${barClass} transition-all duration-300" style="width:${pct}%"></div>
+                </div>
+                <svg class="w-5 h-5 text-slate-400 transition-transform duration-200 ${isCollapsed ? '-rotate-90' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </div>
+            </button>
+
+            <!-- 항목 리스트 -->
+            <div class="${isCollapsed ? 'hidden' : 'divide-y divide-slate-100 dark:divide-slate-800/80 border-t border-slate-100 dark:border-slate-800/80'}">
+              ${items.map(item => buildItemRowHtml(item, viewMode)).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderList() {
+        const container = document.getElementById('checklist-container');
+        const emptyState = document.getElementById('empty-state');
+        const q = state.search.trim();
+        let groupsHtml = '';
+
+        if (state.tab === 'priority') {
+          const targetPriorities = ['p1', 'p2', 'p3', 'p4', 'p5'].filter(
+            pid => state.selectedChip === 'all' || state.selectedChip === pid
+          );
+
+          targetPriorities.forEach(pid => {
+            const pMeta = PRIORITY_META[pid];
+            const items = state.items.filter(item =>
+              item.priority === pid &&
+              matchesSearch(item, q) &&
+              (!state.hideCompleted || !item.done)
+            );
+            if (items.length > 0) {
+              items.sort((a, b) => Number(a.done) - Number(b.done));
+              groupsHtml += renderGroupCard(
+                `p_${pid}`,
+                pMeta.label,
+                pMeta.sub,
+                pMeta.dotClass,
+                pMeta.barClass,
+                items,
+                'priority'
+              );
+            }
+          });
+        } else if (state.tab === 'category') {
+          const targetCats = CATEGORIES.filter(
+            cat => state.selectedChip === 'all' || state.selectedChip === cat
+          );
+
+          targetCats.forEach(cat => {
+            const items = state.items.filter(item =>
+              item.category === cat &&
+              item.priority !== 'check' &&
+              matchesSearch(item, q) &&
+              (!state.hideCompleted || !item.done)
+            );
+            if (items.length > 0) {
+              items.sort((a, b) => {
+                if (a.done !== b.done) return Number(a.done) - Number(b.done);
+                return PRIORITY_ORDER.indexOf(a.priority) - PRIORITY_ORDER.indexOf(b.priority);
+              });
+              groupsHtml += renderGroupCard(
+                `c_${cat}`,
+                cat,
+                '',
+                'bg-happo-500',
+                'from-sky-400 to-happo-500',
+                items,
+                'category'
+              );
+            }
+          });
+        } else if (state.tab === 'check') {
+          const items = state.items.filter(item =>
+            item.priority === 'check' &&
+            matchesSearch(item, q) &&
+            (!state.hideCompleted || !item.done)
+          );
+          if (items.length > 0) {
+            items.sort((a, b) => Number(a.done) - Number(b.done));
+            groupsHtml += renderGroupCard(
+              'p_check',
+              PRIORITY_META.check.label,
+              PRIORITY_META.check.sub,
+              PRIORITY_META.check.dotClass,
+              PRIORITY_META.check.barClass,
+              items,
+              'priority'
+            );
+          }
+        } else if (state.tab === 'done') {
+          const doneItems = state.items.filter(item => {
+            if (!item.done) return false;
+            if (!matchesSearch(item, q)) return false;
+            if (state.selectedChip === 'gift') return item.gift;
+            if (state.selectedChip === 'self') return !item.gift;
+            return true;
+          });
+
+          CATEGORIES.forEach(cat => {
+            const items = doneItems.filter(i => i.category === cat);
+            if (items.length > 0) {
+              groupsHtml += renderGroupCard(
+                `d_${cat}`,
+                cat,
+                '구매 · 선물 완료',
+                'bg-emerald-500',
+                'from-emerald-400 to-teal-500',
+                items,
+                'category'
+              );
+            }
+          });
+        }
+
+        if (!groupsHtml) {
+          container.innerHTML = '';
+          emptyState.classList.remove('hidden');
+        } else {
+          emptyState.classList.add('hidden');
+          container.innerHTML = groupsHtml;
+        }
+      }
+
+      function renderAll() {
+        renderDashboard();
+        renderControls();
+        renderList();
+      }
+
+      // ============================================================
+      // 7. 모달 (항목 추가 / 수정 / 삭제)
+      // ============================================================
+      function populateCategorySelect() {
+        const select = document.getElementById('field-category');
+        select.innerHTML = CATEGORIES.map(cat => `<option value="${escapeHtml(cat)}">${escapeHtml(cat)}</option>`).join('');
+      }
+
+      function openItemModal(item) {
+        const modal = document.getElementById('item-modal');
+        const deleteBtn = document.getElementById('btn-modal-delete');
+
+        if (item) {
+          document.getElementById('modal-title').textContent = '항목 수정';
+          document.getElementById('field-id').value = item.id;
+          document.getElementById('field-title').value = item.title;
+          document.getElementById('field-priority').value = item.priority;
+          document.getElementById('field-category').value = item.category;
+          document.getElementById('field-note').value = item.note || '';
+          document.getElementById('field-price').value = item.price || '';
+          document.getElementById('field-gift').checked = !!item.gift;
+          document.getElementById('field-done').checked = !!item.done;
+          deleteBtn.classList.remove('hidden');
+        } else {
+          document.getElementById('modal-title').textContent = '새 항목 추가';
+          document.getElementById('field-id').value = '';
+          document.getElementById('field-title').value = '';
+          document.getElementById('field-priority').value =
+            state.tab === 'check' ? 'check' :
+            (PRIORITY_META[state.selectedChip] ? state.selectedChip : 'p1');
+          document.getElementById('field-category').value =
+            CATEGORIES.includes(state.selectedChip) ? state.selectedChip : '출산가방';
+          document.getElementById('field-note').value = '';
+          document.getElementById('field-price').value = '';
+          document.getElementById('field-gift').checked = false;
+          document.getElementById('field-done').checked = state.tab === 'done';
+          deleteBtn.classList.add('hidden');
+        }
+
+        modal.classList.remove('hidden');
+        setTimeout(() => document.getElementById('field-title').focus(), 60);
+      }
+
+      function closeItemModal() {
+        document.getElementById('item-modal').classList.add('hidden');
+      }
+
+      // ============================================================
+      // 8. 텍스트 복사 (iFrame 호환)
+      // ============================================================
+      function copyRemainingChecklist() {
+        try {
+          const lines = ['🩵 하뽀 출산 준비물 (남은 항목)', ''];
+          PRIORITY_ORDER.forEach(pid => {
+            const list = state.items.filter(i => i.priority === pid && !i.done);
+            if (list.length === 0) return;
+            lines.push(`[${PRIORITY_META[pid].label}]`);
+            list.forEach(item => {
+              const notePart = item.note ? ` (${item.note})` : '';
+              lines.push(`- [ ] ${item.title}${notePart}`);
+            });
+            lines.push('');
+          });
+
+          const text = lines.join('\n').trim();
+          const textarea = document.createElement('textarea');
+          textarea.value = text;
+          textarea.style.position = 'fixed';
+          textarea.style.opacity = '0';
+          document.body.appendChild(textarea);
+          textarea.focus();
+          textarea.select();
+          const success = document.execCommand('copy');
+          document.body.removeChild(textarea);
+
+          if (success) {
+            showToast('남은 체크리스트를 클립보드에 복사했어요!');
+          } else {
+            showToast('복사에 실패했습니다. 다시 시도해 주세요.');
+          }
+        } catch (err) {
+          console.error('복사 중 오류:', err);
+          showToast('복사 기능을 사용할 수 없습니다.');
+        }
+      }
+
+      // ============================================================
+      // 8-2. HTML 단독 파일 저장 & JSON 백업 / 복원
+      // ============================================================
+      function openShareModal() {
+        const savedCfg = loadLocalSyncConfig();
+        const roomInput = document.getElementById('share-room-input');
+        const disconnectBtn = document.getElementById('btn-disconnect-config');
+        if (savedCfg) {
+          if (!roomInput.value.trim()) roomInput.value = savedCfg.appId || '';
+          disconnectBtn.classList.remove('hidden');
+        } else {
+          disconnectBtn.classList.add('hidden');
+        }
+        document.getElementById('share-modal').classList.remove('hidden');
+      }
+
+      function closeShareModal() {
+        document.getElementById('share-modal').classList.add('hidden');
+      }
+
+      function exportStandaloneHtml() {
+        try {
+          const clone = document.documentElement.cloneNode(true);
+
+          ['item-modal', 'confirm-modal', 'share-modal', 'toast'].forEach(id => {
+            const el = clone.querySelector('#' + id);
+            if (el) el.classList.add('hidden');
+          });
+
+          const listEl = clone.querySelector('#checklist-container');
+          if (listEl) listEl.innerHTML = '';
+          const searchEl = clone.querySelector('#search-input');
+          if (searchEl) searchEl.setAttribute('value', '');
+
+          const dataEl = clone.querySelector('#embedded-happo-data');
+          if (dataEl) {
+            dataEl.textContent = JSON.stringify(state.items).replace(/</g, '\\u003c');
+          }
+
+          const syncEl = clone.querySelector('#embedded-sync-config');
+          if (syncEl) {
+            syncEl.textContent = state.customSyncEmbed
+              ? JSON.stringify(state.customSyncEmbed).replace(/</g, '\\u003c')
+              : 'null';
+          }
+
+          const cfgInput = clone.querySelector('#share-config-input');
+          if (cfgInput) cfgInput.textContent = '';
+          const roomEl = clone.querySelector('#share-room-input');
+          if (roomEl) roomEl.setAttribute('value', '');
+          const discBtn = clone.querySelector('#btn-disconnect-config');
+          if (discBtn) discBtn.classList.add('hidden');
+          const badgeLabel = clone.querySelector('#sync-status-label');
+          if (badgeLabel) badgeLabel.textContent = '연결 상태 확인 중...';
+          const uidWrap = clone.querySelector('#sync-uid-wrap');
+          if (uidWrap) uidWrap.classList.add('hidden');
+
+          clone.querySelectorAll('style').forEach(st => {
+            if (!st.id && st.textContent && st.textContent.includes('--tw-')) {
+              st.remove();
+            }
+          });
+
+          const htmlContent = '<!DOCTYPE html>\n' + clone.outerHTML;
+          const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const now = new Date();
+          const ymd = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = `happo-checklist-${ymd}.html`;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast('최신 상태가 담긴 HTML 파일을 저장했어요!');
+        } catch (err) {
+          console.error('HTML 내보내기 오류:', err);
+          showToast('HTML 파일 저장 중 오류가 발생했습니다.');
+        }
+      }
+
+      function exportJsonFile() {
+        try {
+          const blob = new Blob([JSON.stringify(state.items, null, 2)], { type: 'application/json;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const now = new Date();
+          const ymd = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = `happo-checklist-backup-${ymd}.json`;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast('JSON 백업 파일을 저장했어요!');
+        } catch (err) {
+          console.error('JSON 저장 오류:', err);
+          showToast('JSON 백업 저장에 실패했습니다.');
+        }
+      }
+
+      function importJsonFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || '[]'));
+            if (!Array.isArray(parsed) || parsed.length === 0) {
+              showToast('올바른 체크리스트 JSON 파일이 아닙니다.');
+              return;
+            }
+            const normalized = normalizeItems(parsed.filter(x => x && x.title));
+            if (normalized.length === 0) {
+              showToast('불러올 유효한 항목이 없습니다.');
+              return;
+            }
+            state.items = normalized;
+            saveLocalItems(state.items);
+            renderAll();
+            if (window.HappoSync && window.HappoSync.isConnected && window.HappoSync.isConnected()) {
+              window.HappoSync.replaceAll(state.items);
+            }
+            closeShareModal();
+            showToast(`${normalized.length}개 항목을 불러와 저장했어요!`);
+          } catch (err) {
+            console.error('JSON 파싱 오류:', err);
+            showToast('JSON 파일을 읽을 수 없습니다.');
+          }
+        };
+        reader.readAsText(file, 'utf-8');
+      }
+
+      // ============================================================
+      // 9. 이벤트 바인딩
+      // ============================================================
+      function bindEvents() {
+        document.getElementById('btn-theme').addEventListener('click', toggleTheme);
+        document.getElementById('btn-copy').addEventListener('click', copyRemainingChecklist);
+
+        document.getElementById('btn-export-modal').addEventListener('click', openShareModal);
+        document.getElementById('btn-open-share-inline').addEventListener('click', openShareModal);
+        document.getElementById('btn-share-close').addEventListener('click', closeShareModal);
+        document.getElementById('share-modal').addEventListener('click', (e) => {
+          if (e.target.id === 'share-modal') closeShareModal();
+        });
+        document.getElementById('btn-download-html').addEventListener('click', exportStandaloneHtml);
+        document.getElementById('btn-export-json').addEventListener('click', exportJsonFile);
+        document.getElementById('input-import-json').addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          importJsonFile(file);
+          e.target.value = '';
+        });
+
+        document.getElementById('btn-connect-config').addEventListener('click', () => {
+          try {
+            const roomId = document.getElementById('share-room-input').value.trim();
+            if (!roomId) {
+              showToast('공유 방 ID를 입력해 주세요. (예: happo-9x4k-7m2p)');
+              document.getElementById('share-room-input').focus();
+              return;
+            }
+            const rawCfg = document.getElementById('share-config-input').value.trim();
+            if (!rawCfg) {
+              showToast('Firebase 웹 앱 설정을 붙여넣어 주세요.');
+              document.getElementById('share-config-input').focus();
+              return;
+            }
+            const parsedCfg = parseFirebaseConfigInput(rawCfg);
+            if (!parsedCfg || !parsedCfg.apiKey || !parsedCfg.projectId) {
+              showToast('apiKey와 projectId가 포함된 설정이어야 합니다.');
+              return;
+            }
+            const shouldEmbed = document.getElementById('share-embed-config').checked;
+            state.customSyncEmbed = shouldEmbed ? { appId: roomId, config: parsedCfg } : null;
+            if (window.HappoSync && window.HappoSync.connectCustomConfig) {
+              window.HappoSync.connectCustomConfig(parsedCfg, roomId, true);
+              showToast('Firebase 실시간 연결을 시도합니다...');
+            } else {
+              showToast('현재 환경에서는 외부 연결 모듈을 사용할 수 없습니다.');
+            }
+          } catch (err) {
+            console.error('연결 설정 파싱 오류:', err);
+            showToast('설정 형식을 읽지 못했습니다. 콘솔 코드를 그대로 복사해 주세요.');
+          }
+        });
+
+        document.getElementById('btn-disconnect-config').addEventListener('click', () => {
+          openConfirm(
+            '실시간 연결 해제',
+            '이 기기에서 Firebase 실시간 연결을 해제할까요? 체크리스트 항목은 이 기기(localStorage)에 그대로 남아 있습니다.',
+            '연결 해제',
+            () => {
+              clearLocalSyncConfig();
+              state.customSyncEmbed = null;
+              document.getElementById('share-embed-config').checked = false;
+              if (window.HappoSync && window.HappoSync.disconnectCustomConfig) {
+                window.HappoSync.disconnectCustomConfig();
+              }
+              setSyncState({
+                mode: state.localStorageAvailable ? 'local' : 'offline',
+                label: state.localStorageAvailable ? '이 기기 자동 저장됨' : '임시 보기 모드 (저장 불가)',
+                userId: '',
+                appId: ''
+              });
+              showToast('연결을 해제하고 이 기기 자동 저장으로 전환했어요.');
+            }
+          );
+        });
+
+        document.getElementById('btn-add-top').addEventListener('click', () => openItemModal(null));
+        document.getElementById('fab-add').addEventListener('click', () => openItemModal(null));
+
+        document.getElementById('btn-modal-close').addEventListener('click', closeItemModal);
+        document.getElementById('btn-modal-cancel').addEventListener('click', closeItemModal);
+        document.getElementById('item-modal').addEventListener('click', (e) => {
+          if (e.target.id === 'item-modal') closeItemModal();
+        });
+
+        document.getElementById('btn-confirm-cancel').addEventListener('click', closeConfirm);
+        document.getElementById('confirm-modal').addEventListener('click', (e) => {
+          if (e.target.id === 'confirm-modal') closeConfirm();
+        });
+        document.getElementById('btn-confirm-ok').addEventListener('click', () => {
+          const cb = state.confirmCallback;
+          closeConfirm();
+          if (typeof cb === 'function') cb();
+        });
+
+        document.getElementById('item-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const id = document.getElementById('field-id').value.trim();
+          const title = document.getElementById('field-title').value.trim();
+          if (!title) {
+            showToast('품목명을 입력해 주세요.');
+            document.getElementById('field-title').focus();
+            return;
+          }
+          const rawPrice = document.getElementById('field-price').value.trim();
+          const parsedPrice = rawPrice !== '' && !isNaN(rawPrice) && Number(rawPrice) >= 0 ? Number(rawPrice) : null;
+
+          const payload = {
+            title,
+            priority: document.getElementById('field-priority').value,
+            category: document.getElementById('field-category').value,
+            note: document.getElementById('field-note').value.trim(),
+            price: parsedPrice,
+            gift: document.getElementById('field-gift').checked,
+            done: document.getElementById('field-done').checked,
+          };
+
+          let savedItem = null;
+          if (id) {
+            const idx = state.items.findIndex(i => i.id === id);
+            if (idx !== -1) {
+              state.items[idx] = { ...state.items[idx], ...payload };
+              savedItem = state.items[idx];
+              showToast('항목을 수정했어요.');
+            }
+          } else {
+            const minOrder = state.items.reduce((min, it) => Math.min(min, typeof it.order === 'number' ? it.order : 0), 0);
+            savedItem = {
+              id: 'u_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+              order: minOrder - 1,
+              ...payload
+            };
+            state.items.unshift(savedItem);
+            showToast('새 항목을 추가했어요.');
+          }
+
+          closeItemModal();
+          saveLocalItems(state.items);
+          renderAll();
+          if (savedItem && window.HappoSync && window.HappoSync.isConnected && window.HappoSync.isConnected()) {
+            window.HappoSync.upsertItem(savedItem);
+          }
+        });
+
+        document.getElementById('btn-modal-delete').addEventListener('click', () => {
+          const id = document.getElementById('field-id').value;
+          const target = state.items.find(i => i.id === id);
+          if (!target) return;
+
+          openConfirm(
+            '항목 삭제',
+            `"${target.title}" 항목을 목록에서 삭제할까요?`,
+            '삭제',
+            () => {
+              state.items = state.items.filter(i => i.id !== id);
+              closeItemModal();
+              saveLocalItems(state.items);
+              renderAll();
+              if (window.HappoSync && window.HappoSync.isConnected && window.HappoSync.isConnected()) {
+                window.HappoSync.deleteItem(id);
+              }
+              showToast('항목을 삭제했어요.');
+            }
+          );
+        });
+
+        document.querySelectorAll('.quick-card').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const mode = btn.dataset.quick;
+            state.search = '';
+            document.getElementById('search-input').value = '';
+            if (mode === 'urgent') {
+              state.tab = 'priority';
+              state.selectedChip = 'p1';
+              state.hideCompleted = true;
+            } else if (mode === 'remaining') {
+              state.tab = 'priority';
+              state.selectedChip = 'all';
+              state.hideCompleted = true;
+            } else if (mode === 'check') {
+              state.tab = 'check';
+              state.selectedChip = 'all';
+              state.hideCompleted = true;
+            } else if (mode === 'done') {
+              state.tab = 'done';
+              state.selectedChip = 'all';
+            }
+            renderAll();
+            document.getElementById('checklist-container').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+        });
+
+        document.getElementById('btn-reset').addEventListener('click', () => {
+          openConfirm(
+            '기본 목록으로 초기화',
+            '직접 수정·추가한 내용과 체크 상태가 모두 초기 상태로 돌아갑니다. 계속할까요?',
+            '초기화',
+            () => {
+              state.items = normalizeItems(JSON.parse(JSON.stringify(DEFAULT_ITEMS)));
+              state.collapsed = {};
+              state.selectedChip = 'all';
+              state.search = '';
+              document.getElementById('search-input').value = '';
+              saveLocalItems(state.items);
+              renderAll();
+              if (window.HappoSync && window.HappoSync.isConnected && window.HappoSync.isConnected()) {
+                window.HappoSync.replaceAll(state.items);
+              }
+              showToast('기본 목록으로 초기화했어요.');
+            }
+          );
+        });
+
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.tab = btn.dataset.tab;
+            state.selectedChip = 'all';
+            renderAll();
+          });
+        });
+
+        document.getElementById('filter-chips').addEventListener('click', (e) => {
+          const btn = e.target.closest('.chip-btn');
+          if (!btn) return;
+          state.selectedChip = btn.dataset.chip;
+          renderAll();
+        });
+
+        const searchInput = document.getElementById('search-input');
+        searchInput.addEventListener('input', (e) => {
+          state.search = e.target.value;
+          renderControls();
+          renderList();
+        });
+        document.getElementById('btn-clear-search').addEventListener('click', () => {
+          state.search = '';
+          searchInput.value = '';
+          renderControls();
+          renderList();
+          searchInput.focus();
+        });
+
+        document.getElementById('btn-toggle-completed').addEventListener('click', () => {
+          state.hideCompleted = !state.hideCompleted;
+          renderControls();
+          renderList();
+        });
+
+        document.getElementById('btn-toggle-collapse').addEventListener('click', () => {
+          const keys = Array.from(document.querySelectorAll('[data-collapse-key]')).map(el => el.dataset.collapseKey);
+          const anyOpen = keys.some(k => !state.collapsed[k]);
+          keys.forEach(k => {
+            state.collapsed[k] = anyOpen;
+          });
+          document.getElementById('collapse-all-label').textContent = anyOpen ? '모두 펼치기' : '모두 접기';
+          renderList();
+        });
+
+        document.getElementById('btn-empty-reset').addEventListener('click', () => {
+          state.search = '';
+          state.selectedChip = 'all';
+          state.hideCompleted = false;
+          document.getElementById('search-input').value = '';
+          renderAll();
+        });
+
+        document.getElementById('checklist-container').addEventListener('click', (e) => {
+          const collapseBtn = e.target.closest('[data-collapse-key]');
+          if (collapseBtn) {
+            const key = collapseBtn.dataset.collapseKey;
+            state.collapsed[key] = !state.collapsed[key];
+            renderList();
+            return;
+          }
+
+          const editBtn = e.target.closest('[data-edit-id]');
+          if (editBtn) {
+            const target = state.items.find(i => i.id === editBtn.dataset.editId);
+            if (target) openItemModal(target);
+            return;
+          }
+
+          const toggleTarget = e.target.closest('[data-toggle-id]');
+          if (toggleTarget) {
+            const id = toggleTarget.dataset.toggleId;
+            const item = state.items.find(i => i.id === id);
+            if (item) {
+              item.done = !item.done;
+              saveLocalItems(state.items);
+              renderAll();
+              if (window.HappoSync && window.HappoSync.isConnected && window.HappoSync.isConnected()) {
+                window.HappoSync.upsertItem(item);
+              }
+              showToast(item.done ? `완료 처리됨: ${item.title}` : `미완료로 되돌림: ${item.title}`);
+            }
+          }
+        });
+      }
+
+      // ============================================================
+      // 10. 초기화 실행 및 동기화 브리지 노출
+      // ============================================================
+      window.HappoApp = {
+        getItems: () => state.items,
+        getLastRemoteIds: () => state.lastRemoteIds,
+        isLocalStorageAvailable: () => state.localStorageAvailable,
+        loadLocalSyncConfig,
+        saveLocalSyncConfig,
+        applyRemoteItems: (remoteItems) => {
+          if (!Array.isArray(remoteItems)) return;
+          state.items = normalizeItems(remoteItems);
+          state.lastRemoteIds = state.items.map(i => String(i.id));
+          saveLocalItems(state.items);
+          renderAll();
+        },
+        setSyncState,
+        showToast
+      };
+
+      window.addEventListener('DOMContentLoaded', () => {
+        try {
+          state.localStorageAvailable = checkLocalStorage();
+          initTheme();
+          populateCategorySelect();
+          state.items = loadItems();
+          updateDDayBanner();
+          bindEvents();
+          renderAll();
+        } catch (err) {
+          console.error('초기화 중 오류 발생:', err);
+        }
+      });
+    })();
+  </script>
+
+  <!-- 실시간 클라우드 동기화 모듈 (오프라인·기기 단독 실행 시에도 본문 UI에 영향을 주지 않도록 분리) -->
+  <script type="module">
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let activeAppId = 'default-app-id';
+    let unsubscribeSnapshot = null;
+    let isSeeding = false;
+
+    function waitForApp() {
+      return new Promise(resolve => {
+        if (window.HappoApp) return resolve();
+        const start = Date.now();
+        const timer = setInterval(() => {
+          if (window.HappoApp || Date.now() - start > 5000) {
+            clearInterval(timer);
+            resolve();
+          }
+        }, 50);
+      });
+    }
+
+    function fallbackLocalState(labelOverride, detailOverride) {
+      const localOk = window.HappoApp?.isLocalStorageAvailable?.();
+      window.HappoApp?.setSyncState({
+        mode: localOk ? 'local' : 'offline',
+        label: labelOverride || (localOk ? '이 기기 자동 저장됨' : '임시 보기 모드 (저장 불가)'),
+        userId: '',
+        appId: '',
+        detail: detailOverride
+      });
+    }
+
+    function translateFirebaseError(err) {
+      const code = (err && err.code) ? String(err.code) : '';
+      if (code.includes('auth/operation-not-allowed')) {
+        return 'Firebase 콘솔 → Authentication → 로그인 방법에서 "익명(Anonymous)"을 켜 주세요.';
+      }
+      if (code.includes('auth/unauthorized-domain')) {
+        return 'Firebase 콘솔 → Authentication → Settings → 승인된 도메인에 현재 도메인(예: junghyun9247-droid.github.io)을 추가해 주세요.';
+      }
+      if (code.includes('auth/invalid-api-key') || code.includes('auth/api-key-not-valid')) {
+        return 'Firebase apiKey가 올바르지 않습니다. 복사한 설정 값을 다시 확인해 주세요.';
+      }
+      if (code.includes('permission-denied')) {
+        return 'Firestore 보안 규칙의 방 ID가 입력한 방 ID와 정확히 일치하는지 확인해 주세요.';
+      }
+      return '연결에 실패했습니다. 설정 값과 네트워크, 보안 규칙을 확인해 주세요.';
+    }
+
+    function getCollectionRef() {
+      return collection(db, 'artifacts', activeAppId, 'public', 'data', 'happo_items');
+    }
+
+    function getMetaDocRef() {
+      return doc(db, 'artifacts', activeAppId, 'public', 'data', 'happo_meta', 'init_state');
+    }
+
+    function sortItems(items) {
+      return items.slice().sort((a, b) => {
+        const oa = typeof a.order === 'number' ? a.order : 999999;
+        const ob = typeof b.order === 'number' ? b.order : 999999;
+        if (oa !== ob) return oa - ob;
+        return String(a.id || '').localeCompare(String(b.id || ''));
+      });
+    }
+
+    function sanitizeItem(item, fallbackOrder) {
+      return {
+        id: String(item.id),
+        title: String(item.title || ''),
+        category: String(item.category || '기타'),
+        priority: String(item.priority || 'p3'),
+        note: String(item.note || ''),
+        done: Boolean(item.done),
+        gift: Boolean(item.gift),
+        price: item.price !== null && item.price !== undefined && item.price !== '' && !isNaN(item.price) ? Number(item.price) : null,
+        order: typeof item.order === 'number' ? item.order : fallbackOrder,
+        updatedAt: Date.now(),
+        updatedBy: currentUser ? currentUser.uid : ''
+      };
+    }
+
+    async function upsertItem(item) {
+      if (!currentUser || !db || !item || !item.id) return;
+      try {
+        const clean = sanitizeItem(item, Date.now());
+        await setDoc(doc(getCollectionRef(), clean.id), clean);
+      } catch (err) {
+        console.error('항목 동기화 저장 오류:', err);
+        window.HappoApp?.showToast(translateFirebaseError(err));
+      }
+    }
+
+    async function deleteItem(id) {
+      if (!currentUser || !db || !id) return;
+      try {
+        await deleteDoc(doc(getCollectionRef(), String(id)));
+      } catch (err) {
+        console.error('항목 동기화 삭제 오류:', err);
+        window.HappoApp?.showToast(translateFirebaseError(err));
+      }
+    }
+
+    async function replaceAll(newItems) {
+      if (!currentUser || !db || !Array.isArray(newItems)) return;
+      try {
+        window.HappoApp?.setSyncState({ mode: 'syncing', label: '전체 동기화 중...', userId: currentUser.uid, appId: activeAppId });
+        const existingIds = new Set(window.HappoApp?.getLastRemoteIds?.() || []);
+        const newIds = new Set(newItems.map(i => String(i.id)));
+
+        const ops = newItems.map((item, idx) => {
+          const clean = sanitizeItem(item, idx);
+          return setDoc(doc(getCollectionRef(), clean.id), clean);
+        });
+        existingIds.forEach(oldId => {
+          if (!newIds.has(oldId)) {
+            ops.push(deleteDoc(doc(getCollectionRef(), oldId)));
+          }
+        });
+        ops.push(setDoc(getMetaDocRef(), { initialized: true, itemCount: newItems.length, updatedAt: Date.now(), updatedBy: currentUser.uid }));
+        await Promise.all(ops);
+        window.HappoApp?.setSyncState({ mode: 'connected', label: '실시간 동기화 연결됨', userId: currentUser.uid, appId: activeAppId });
+      } catch (err) {
+        console.error('전체 동기화 오류:', err);
+        window.HappoApp?.setSyncState({
+          mode: 'error',
+          label: '동기화 오류 (기기 저장 유지)',
+          userId: currentUser.uid,
+          appId: activeAppId,
+          detail: translateFirebaseError(err)
+        });
+        window.HappoApp?.showToast(translateFirebaseError(err));
+      }
+    }
+
+    async function ensureSeededIfEmpty() {
+      if (!currentUser || !db || isSeeding || !window.HappoApp) return;
+      const initialList = window.HappoApp.getItems();
+      if (!Array.isArray(initialList) || initialList.length === 0) return;
+
+      isSeeding = true;
+      try {
+        const metaSnap = await getDoc(getMetaDocRef());
+        const metaData = metaSnap.exists() ? metaSnap.data() : null;
+        if (!metaSnap.exists() || !metaData || !metaData.itemCount) {
+          const ops = initialList.map((item, idx) => {
+            const clean = sanitizeItem(item, idx);
+            return setDoc(doc(getCollectionRef(), clean.id), clean);
+          });
+          ops.push(setDoc(getMetaDocRef(), {
+            initialized: true,
+            itemCount: initialList.length,
+            createdAt: Date.now(),
+            createdBy: currentUser.uid
+          }));
+          await Promise.all(ops);
+        }
+      } catch (err) {
+        console.error('초기 동기화 데이터 저장 오류:', err);
+        window.HappoApp?.showToast(translateFirebaseError(err));
+      } finally {
+        isSeeding = false;
+      }
+    }
+
+    function startRealtimeListener() {
+      if (!currentUser || !db) return;
+      if (unsubscribeSnapshot) {
+        unsubscribeSnapshot();
+        unsubscribeSnapshot = null;
+      }
+
+      unsubscribeSnapshot = onSnapshot(
+        getCollectionRef(),
+        async (snapshot) => {
+          if (snapshot.empty) {
+            const metaSnap = await getDoc(getMetaDocRef()).catch(() => null);
+            const metaData = metaSnap && metaSnap.exists() ? metaSnap.data() : null;
+            if (!metaData || !metaData.itemCount) {
+              await ensureSeededIfEmpty();
+              return;
+            }
+          }
+          const list = [];
+          snapshot.forEach(docSnap => {
+            const data = docSnap.data();
+            if (data && data.title) {
+              list.push({ ...data, id: docSnap.id });
+            }
+          });
+          window.HappoApp?.applyRemoteItems(sortItems(list));
+          window.HappoApp?.setSyncState({
+            mode: 'connected',
+            label: '실시간 동기화 연결됨',
+            userId: currentUser.uid,
+            appId: activeAppId
+          });
+        },
+        (error) => {
+          console.error('실시간 수신 오류:', error);
+          const hint = translateFirebaseError(error);
+          window.HappoApp?.setSyncState({
+            mode: 'error',
+            label: '연결 오류 (기기 저장 유지)',
+            userId: currentUser?.uid || '',
+            appId: activeAppId,
+            detail: hint
+          });
+          window.HappoApp?.showToast(hint);
+        }
+      );
+    }
+
+    function disconnectCustomConfig() {
+      if (unsubscribeSnapshot) {
+        unsubscribeSnapshot();
+        unsubscribeSnapshot = null;
+      }
+      db = null;
+      auth = null;
+      currentUser = null;
+      activeAppId = 'default-app-id';
+    }
+
+    async function initSync(configObj, appIdVal, customToken, saveOnSuccess) {
+      await waitForApp();
+      try {
+        if (unsubscribeSnapshot) {
+          unsubscribeSnapshot();
+          unsubscribeSnapshot = null;
+        }
+        activeAppId = appIdVal || 'default-app-id';
+        window.HappoApp?.setSyncState({ mode: 'syncing', label: '실시간 저장소 연결 중...', userId: '', appId: activeAppId });
+
+        const projPart = String(configObj.projectId || 'p').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 20);
+        const roomPart = activeAppId.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 20);
+        const appName = `happo-${projPart}-${roomPart}`;
+        const existing = getApps().find(a => a.name === appName);
+        const app = existing || initializeApp(configObj, appName);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        let cred;
+        if (customToken) {
+          cred = await signInWithCustomToken(auth, customToken);
+        } else {
+          cred = await signInAnonymously(auth);
+        }
+        currentUser = cred.user;
+        if (!currentUser) return;
+
+        if (saveOnSuccess) {
+          window.HappoApp?.saveLocalSyncConfig?.(activeAppId, configObj);
+        }
+
+        window.HappoSync = {
+          isConnected: () => Boolean(currentUser && db),
+          upsertItem,
+          deleteItem,
+          replaceAll,
+          connectCustomConfig: (cfg, roomId, persist) => initSync(cfg, roomId || 'happo-shared', null, Boolean(persist)),
+          disconnectCustomConfig
+        };
+
+        startRealtimeListener();
+      } catch (err) {
+        console.error('클라우드 동기화 초기화 실패:', err);
+        currentUser = null;
+        db = null;
+        const hint = translateFirebaseError(err);
+        if (saveOnSuccess) {
+          window.HappoApp?.setSyncState({
+            mode: 'error',
+            label: '연결 오류 (기기 저장 유지)',
+            userId: '',
+            appId: activeAppId,
+            detail: hint
+          });
+          window.HappoApp?.showToast(hint);
+        } else {
+          fallbackLocalState();
+        }
+      }
+    }
+
+    window.HappoSync = {
+      isConnected: () => false,
+      upsertItem: async () => {},
+      deleteItem: async () => {},
+      replaceAll: async () => {},
+      connectCustomConfig: (cfg, roomId, persist) => initSync(cfg, roomId || 'happo-shared', null, Boolean(persist)),
+      disconnectCustomConfig
+    };
+
+    // 연결 설정 우선순위: 1) 실행 환경 기본값 → 2) HTML 내장 외부 설정 → 3) 이 기기에 저장된 설정 → 4) 기기 자동 저장(localStorage)
+    let envConfig = null;
+    try {
+      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+        envConfig = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+      }
+    } catch (err) {
+      console.warn('환경 설정 파싱 오류:', err);
+    }
+
+    let embeddedConfig = null;
+    try {
+      const embeddedEl = document.getElementById('embedded-sync-config');
+      if (embeddedEl && embeddedEl.textContent && embeddedEl.textContent.trim() !== 'null') {
+        embeddedConfig = JSON.parse(embeddedEl.textContent);
+      }
+    } catch (err) {
+      console.warn('내장 외부 연결 설정 파싱 오류:', err);
+    }
+
+    waitForApp().then(() => {
+      const localSavedCfg = window.HappoApp?.loadLocalSyncConfig?.() || null;
+
+      if (envConfig) {
+        const resolvedAppId = (typeof __app_id !== 'undefined' && __app_id) ? __app_id : 'default-app-id';
+        const resolvedToken = (typeof __initial_auth_token !== 'undefined') ? __initial_auth_token : null;
+        initSync(envConfig, resolvedAppId, resolvedToken, false);
+      } else if (embeddedConfig && embeddedConfig.config) {
+        initSync(embeddedConfig.config, embeddedConfig.appId || 'happo-shared', null, false);
+      } else if (localSavedCfg && localSavedCfg.config) {
+        initSync(localSavedCfg.config, localSavedCfg.appId || 'happo-shared', null, false);
+      } else {
+        fallbackLocalState();
+      }
+    });
+  </script>
+
+</body></html>
